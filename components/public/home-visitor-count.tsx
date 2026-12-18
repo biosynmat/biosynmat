@@ -96,19 +96,13 @@ export function HomeVisitorCount() {
   }
 
   return (
-    <div className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-1.5 pr-5 text-white backdrop-blur-md">
-      <div className="relative flex size-9 items-center justify-center rounded-full bg-teal-400 text-ink">
-        <span className="animate-pulse-ring absolute inset-0 rounded-full bg-teal-300" aria-hidden="true" />
-        <Eye className="relative size-4" aria-hidden="true" />
-      </div>
-      <div className="flex items-baseline gap-2">
-        <span className="font-sans text-xl font-semibold tabular-nums leading-none">
-          {formatCount(displayCount)}
-        </span>
-        <span className="text-xs font-medium uppercase tracking-[0.16em] text-white/60">
-          homepage visitors
-        </span>
-      </div>
+    <div className="flex flex-col gap-3">
+      <p className="hud flex items-center gap-2 text-white/55">
+        <Eye className="h-3.5 w-3.5 text-gfp" aria-hidden="true" />
+        Observers so far
+      </p>
+      <p className="font-mono text-6xl tabular-nums tracking-[-0.04em] text-bone sm:text-7xl">{formatCount(displayCount)}</p>
+      <p className="max-w-[16rem] text-sm leading-relaxed text-white/55">People who have looked down this microscope, counting you.</p>
     </div>
   );
 }

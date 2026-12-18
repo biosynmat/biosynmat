@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Award, GraduationCap, Mail, Mic2, Trophy } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { PublicationsFeed } from "@/components/public/publications-feed";
-import { Container, SectionHeading } from "@/components/fx/container";
-import { Reveal, SplitWords } from "@/components/fx/reveal";
-import { ProtocellField } from "@/components/fx/protocell-field";
-import { JourneyPath } from "@/components/pi/journey-path";
+import { Container, Eyepiece, Focus, Tag } from "@/components/specimen/primitives";
+import { Lineage } from "@/components/specimen/lineage";
+import { WellPlate } from "@/components/specimen/well-plate";
 import { piDetails } from "@/lib/site-data";
 import { normalizeExternalUrl } from "@/lib/utils";
 
@@ -52,21 +51,12 @@ const journey = [
 const groups = [
   {
     title: "Fellowships & grants",
-    icon: GraduationCap,
+    color: "#7cffb2",
     match: (item: string) => /fellowship|grant/i.test(item) && !/invited/i.test(item),
   },
-  { title: "Invited talks", icon: Mic2, match: (item: string) => /invited speaker/i.test(item) },
-  { title: "Awards & prizes", icon: Trophy, match: () => true },
+  { title: "Invited talks", color: "#7b8cff", match: (item: string) => /invited speaker/i.test(item) },
+  { title: "Awards & prizes", color: "#ff4f8b", match: () => true },
 ];
-
-function groupAchievements(items: string[]) {
-  const used = new Set<string>();
-  return groups.map((group) => {
-    const list = items.filter((item) => !used.has(item) && group.match(item));
-    list.forEach((item) => used.add(item));
-    return { ...group, list };
-  });
-}
 
 function yearOf(item: string) {
   const match = item.match(/\b(19|20)\d{2}\b/);
@@ -82,148 +72,172 @@ export default function MeetPiPage() {
     { label: "Scopus", href: normalizeExternalUrl(piDetails.scopus) },
   ].filter((link) => Boolean(link.href));
 
-  const achievementGroups = groupAchievements(piDetails.achievements);
+  const used = new Set<string>();
+  const wells = groups.flatMap((group) =>
+    piDetails.achievements
+      .filter((item) => !used.has(item) && group.match(item))
+      .map((item) => {
+        used.add(item);
+        return { text: item, category: group.title, color: group.color, year: yearOf(item) };
+      }),
+  );
+  const legend = groups.map((group) => ({
+    label: group.title,
+    color: group.color,
+    count: wells.filter((well) => well.category === group.title).length,
+  }));
 
   return (
     <>
       {/* ---------- Hero ---------- */}
-      <section className="grain relative isolate overflow-hidden bg-ink text-white">
-        <div className="grid-lines absolute inset-0 -z-10 opacity-50" />
-        <div className="animate-blob absolute -left-32 top-20 -z-10 h-[520px] w-[520px] rounded-full bg-teal-500/25 blur-[120px]" />
-        <ProtocellField density={0.5} className="-z-10 opacity-60" interactive={false} />
-        <Container className="grid items-center gap-14 pb-20 pt-36 sm:pt-44 lg:grid-cols-[1.15fr_0.85fr]">
+      <section className="grain relative overflow-hidden bg-void pb-24 pt-32 text-bone sm:pt-40">
+        <div className="graticule-dark absolute inset-0" aria-hidden="true" />
+        <div aria-hidden="true" className="absolute -left-40 top-20 h-[36rem] w-[36rem] rounded-full bg-rfp/20 blur-[140px]" />
+        <Container className="relative grid items-center gap-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="eyebrow text-glow">Meet the Principal Investigator</p>
-            <h1 className="font-display mt-5 text-6xl leading-[0.98] sm:text-8xl">
-              <SplitWords text="Dr. Ananya" />
-              <br />
-              <SplitWords text="Mishra" wordClassName="text-gradient italic" delay={0.1} />
-            </h1>
-            <Reveal delay={0.3}>
-              <p className="mt-6 text-lg text-slate-300">
+            <Focus>
+              <Tag color="#ff4f8b" className="text-white/70">
+                Specimen BSM-02 · Principal investigator
+              </Tag>
+            </Focus>
+            <Focus delay={0.1}>
+              <h1 className="display mt-8 text-[18vw] sm:text-[12vw] lg:text-[8.6vw]">
+                Dr. Ananya
+                <br />
+                <em className="stain-rfp glow-rfp">Mishra</em>
+              </h1>
+            </Focus>
+            <Focus delay={0.2}>
+              <p className="mt-8 text-xl text-white/80">
                 {piDetails.title.replace("Assistant Professor", "Assistant Professor (Research)")}
               </p>
-              <p className="mt-1 text-sm text-slate-400">{piDetails.office}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <p className="mt-1 text-white/50">{piDetails.office}</p>
+              <div className="mt-10 flex flex-wrap gap-3">
                 <a
                   href={`mailto:${piDetails.email}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-teal-200"
+                  className="inline-flex items-center gap-2 rounded-full bg-bone px-5 py-3 font-medium text-void transition hover:bg-rfp"
                 >
                   <Mail className="h-4 w-4" />
                   {piDetails.email}
                 </a>
                 <a
                   href="mailto:ananyaq27@gmail.com"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 font-medium transition hover:border-bone"
                 >
                   <Mail className="h-4 w-4" />
                   ananyaq27@gmail.com
                 </a>
               </div>
-              <div className="mt-6 flex flex-wrap gap-2">
+              <ul className="hud mt-8 flex flex-wrap gap-x-6 gap-y-3 text-white/70">
                 {links.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white/80 transition hover:border-teal-300/60 hover:text-white"
-                  >
-                    {link.label}
-                  </a>
+                  <li key={link.label}>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-rfp">
+                      {link.label} <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  </li>
                 ))}
-              </div>
-            </Reveal>
+              </ul>
+            </Focus>
           </div>
-          <Reveal delay={0.2} className="relative mx-auto w-full max-w-sm">
-            <div className="absolute -inset-5 rounded-[2.5rem] border border-dashed border-teal-300/30" />
-            <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-orange-400/30 blur-[60px]" />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] ring-1 ring-white/10">
+          <Focus delay={0.2}>
+            <Eyepiece className="mx-auto w-full max-w-[32rem]" label="Portrait · ×1 · Bright field" scale="10 cm">
               <Image
                 src={piDetails.image}
                 alt={`Portrait of ${piDetails.name}`}
                 fill
                 priority
-                sizes="(min-width: 1024px) 24rem, 90vw"
-                className="object-cover"
+                sizes="(min-width: 1024px) 32rem, 90vw"
+                className="object-cover object-top"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
-            </div>
-          </Reveal>
+            </Eyepiece>
+          </Focus>
         </Container>
       </section>
 
       {/* ---------- Bio ---------- */}
-      <section className="bg-paper py-24 sm:py-28">
-        <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeading eyebrow="Biography" title="A chemist building" accent="synthetic life." />
-          <Reveal className="space-y-5 text-lg leading-relaxed text-slate-700">
+      <section className="graticule bg-bone py-28 text-void sm:py-40">
+        <Container className="grid gap-14 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <Tag color="#d0175f" className="text-void/60">
+              Biography
+            </Tag>
+            <h2 className="display mt-8 text-6xl sm:text-8xl">
+              A chemist building <em className="text-[#d0175f]">synthetic life.</em>
+            </h2>
+          </div>
+          <div className="space-y-7">
             {piDetails.bio.map((paragraph, index) => (
-              <p key={paragraph} className={index === 0 ? "font-head text-2xl text-ink sm:text-3xl" : undefined}>
-                {paragraph}
-              </p>
+              <Focus key={paragraph} delay={index * 0.08}>
+                <p className={index === 0 ? "display text-3xl leading-[1.15] sm:text-4xl" : "text-lg leading-relaxed text-void/70"}>{paragraph}</p>
+              </Focus>
             ))}
-          </Reveal>
+          </div>
         </Container>
       </section>
 
-      {/* ---------- Journey ---------- */}
-      <section className="grain relative isolate overflow-hidden bg-ink py-24 text-white sm:py-28">
-        <div className="grid-lines absolute inset-0 -z-10 opacity-40" />
-        <Container>
-          <SectionHeading dark eyebrow="The journey" title="From Delhi to" accent="the protocell frontier." />
-          <div className="mt-16">
-            <JourneyPath steps={journey} />
+      {/* ---------- Lineage ---------- */}
+      <section className="grain relative overflow-hidden bg-void py-28 text-bone sm:py-40">
+        <div className="graticule-dark absolute inset-0" aria-hidden="true" />
+        <Container className="relative">
+          <div className="mx-auto max-w-3xl text-center">
+            <Tag className="text-white/60">Lineage</Tag>
+            <h2 className="display mt-8 text-6xl sm:text-8xl">
+              Four generations, <em className="stain-gfp glow-gfp">one cell line.</em>
+            </h2>
+            <p className="mx-auto mt-6 max-w-lg text-white/60">
+              A career traced like a cell lineage: at every division, one path carries the story forward.
+            </p>
+          </div>
+          <div className="mt-24">
+            <Lineage steps={journey} />
           </div>
         </Container>
       </section>
 
       {/* ---------- Achievements ---------- */}
-      <section className="bg-white py-24 sm:py-28">
+      <section className="graticule bg-bone py-28 text-void sm:py-40">
         <Container>
-          <SectionHeading eyebrow="Recognition" title="Honours &" accent="achievements." />
-          <div className="mt-14 grid gap-6 lg:grid-cols-3">
-            {achievementGroups.map((group, groupIndex) => (
-              <Reveal key={group.title} delay={groupIndex * 0.1}>
-                <div className="h-full border-t-2 border-ink pt-6">
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-glow">
-                      <group.icon className="h-5 w-5" />
-                    </span>
-                    <h3 className="text-lg font-semibold text-ink">{group.title}</h3>
-                    <span className="ml-auto font-display text-3xl text-teal-700/40">{group.list.length}</span>
-                  </div>
-                  <ul className="mt-6 space-y-4">
-                    {group.list.map((item) => {
-                      const year = yearOf(item);
-                      return (
-                        <li key={item} className="flex gap-4 border-t border-ink/10 pt-4 text-sm leading-relaxed text-slate-700 transition hover:translate-x-1 hover:text-ink">
-                          <span className="w-10 shrink-0 font-semibold tabular-nums text-teal-700">
-                            {year ?? <Award className="h-4 w-4" />}
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
+          <div className="mb-16 grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
+            <div>
+              <Tag color="#d0175f" className="text-void/60">
+                Recognition
+              </Tag>
+              <h2 className="display mt-8 text-6xl sm:text-8xl">
+                Honours, <em>assayed.</em>
+              </h2>
+            </div>
+            <p className="max-w-md text-lg text-void/65 lg:justify-self-end">
+              Every lit well is a result: a fellowship, an invited talk or an award. Hover over or tap a well to read it.
+            </p>
           </div>
+          <WellPlate wells={wells} legend={legend} />
+          <details className="mt-16 border-t border-void/15 pt-6">
+            <summary className="hud cursor-pointer text-void/60">Read all {wells.length} as a list</summary>
+            <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
+              {wells.map((well) => (
+                <li key={well.text} className="flex gap-4 border-b border-void/10 py-4 text-sm leading-relaxed text-void/75">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: well.color }} />
+                  {well.text}
+                </li>
+              ))}
+            </ul>
+          </details>
         </Container>
       </section>
 
       {/* ---------- Publications ---------- */}
-      <section id="publications" className="scroll-mt-24 bg-paper py-24 sm:py-28">
-        <Container>
-          <SectionHeading
-            eyebrow="Publications"
-            title="Selected"
-            accent="publications."
-            description="Explore selected publications by Dr. Ananya Mishra and access publication links directly."
-            className="mb-12"
-          />
-          <PublicationsFeed />
+      <section id="publications" className="grain relative scroll-mt-10 overflow-hidden bg-void py-28 text-bone sm:py-40">
+        <Container className="relative">
+          <Tag className="text-white/60">Publications</Tag>
+          <h2 className="display mt-8 text-6xl sm:text-8xl">
+            Selected <em className="stain-gfp glow-gfp">publications.</em>
+          </h2>
+          <p className="mt-6 max-w-lg text-white/60">
+            Explore selected publications by Dr. Ananya Mishra and access publication links directly.
+          </p>
+          <div className="mt-14">
+            <PublicationsFeed tone="dark" />
+          </div>
         </Container>
       </section>
     </>

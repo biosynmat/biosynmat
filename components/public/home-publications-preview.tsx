@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { readPublications } from "@/lib/firebase/public-read";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { EmptyState } from "@/components/ui/empty-state";
-import { HoverImage } from "@/components/fx/hover-image";
+import { FollowLens } from "@/components/specimen/follow-lens";
 import { queryKeys } from "@/lib/query-keys";
 
 type HomePublicationsPreviewProps = {
@@ -30,34 +30,40 @@ export function HomePublicationsPreview({ limitCount = 6 }: HomePublicationsPrev
   }
 
   return (
-    <div className="border-t border-ink/15" onMouseLeave={() => setHovered(null)}>
-      <HoverImage src={hovered} alt="" />
-      {items.slice(0, limitCount).map((item) => {
+    <ol className="border-t border-void/15" onMouseLeave={() => setHovered(null)}>
+      <FollowLens src={hovered} label="Cover" />
+      {items.slice(0, limitCount).map((item, index) => {
         const Row = item.url ? "a" : "div";
         return (
-          <Row
-            key={item.id}
-            {...(item.url ? { href: item.url, target: "_blank", rel: "noopener noreferrer", "data-cursor": "Read" } : {})}
-            onMouseEnter={() => setHovered(item.coverImage || null)}
-            className="group relative isolate grid grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-1 overflow-hidden border-b border-ink/15 py-7 sm:gap-x-10 lg:grid-cols-[6rem_1.4fr_1fr_auto]"
-          >
-            <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-ink transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
-            <span className="font-display text-2xl text-teal-700 transition-colors group-hover:text-glow">{item.year}</span>
-            <span className="font-head text-2xl text-ink transition-all duration-500 group-hover:translate-x-3 group-hover:text-white sm:text-3xl">
-              {item.title}
-            </span>
-            <span className="col-span-3 col-start-1 line-clamp-2 text-sm text-slate-500 transition-colors group-hover:text-slate-300 lg:col-span-1 lg:col-start-3">
-              {item.venue ? `${item.venue} · ` : ""}
-              {item.authors}
-            </span>
-            {item.url ? (
-              <span className="col-start-3 row-start-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 text-ink transition duration-500 group-hover:rotate-45 group-hover:border-teal-300 group-hover:bg-teal-300 lg:col-start-4">
-                <ArrowUpRight className="h-5 w-5" />
+          <li key={item.id}>
+            <Row
+              {...(item.url ? { href: item.url, target: "_blank", rel: "noopener noreferrer", "data-cursor": "Read paper" } : {})}
+              onMouseEnter={() => setHovered(item.coverImage || null)}
+              className="group grid grid-cols-[3rem_1fr] items-baseline gap-x-4 gap-y-2 border-b border-void/15 py-7 transition-colors duration-500 hover:bg-void/[0.04] sm:grid-cols-[4.5rem_1fr_auto] sm:gap-x-8"
+            >
+              <span className="hud text-void/45">[{String(index + 1).padStart(2, "0")}]</span>
+              <span>
+                <span className="display block text-3xl leading-[1.02] text-void transition-transform duration-500 group-hover:translate-x-2 sm:text-[2.6rem]">
+                  {item.title}
+                </span>
+                <span className="mt-3 block max-w-3xl text-sm leading-relaxed text-void/60">
+                  {item.authors}
+                  {item.venue ? (
+                    <>
+                      {" · "}
+                      <em className="text-void/80">{item.venue}</em>
+                    </>
+                  ) : null}
+                </span>
               </span>
-            ) : null}
-          </Row>
+              <span className="hud col-start-2 flex items-center gap-3 text-void/60 sm:col-start-3 sm:row-start-1">
+                {item.year}
+                {item.url ? <ArrowUpRight className="h-4 w-4 transition duration-500 group-hover:rotate-45 group-hover:text-void" /> : null}
+              </span>
+            </Row>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }

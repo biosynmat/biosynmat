@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { readPublications } from "@/lib/firebase/public-read";
 import { queryKeys } from "@/lib/query-keys";
 
-export function PublicationsFeed() {
+export function PublicationsFeed({ tone = "bright" }: { tone?: "bright" | "dark" }) {
   const { data: items = [], isLoading } = useQuery({
     queryKey: queryKeys.publications,
     queryFn: readPublications,
@@ -21,5 +21,5 @@ export function PublicationsFeed() {
     return <EmptyState message="Stay tuned..." />;
   }
 
-  return <PublicationGrid items={items} />;
+  return <PublicationGrid items={items} tone={tone} />;
 }

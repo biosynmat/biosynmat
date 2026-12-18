@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { useState } from "react";
-import { HoverImage } from "@/components/fx/hover-image";
+import { FollowLens } from "@/components/specimen/follow-lens";
 import { queryKeys } from "@/lib/query-keys";
 import { readNews } from "@/lib/firebase/public-read";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
@@ -38,8 +38,8 @@ export function NewsFeed({ limitCount }: NewsFeedProps) {
   }
 
   return (
-    <div className="border-t border-ink/15" onMouseLeave={() => setHovered(null)}>
-      <HoverImage src={hovered} alt="" />
+    <div className="border-t border-white/15" onMouseLeave={() => setHovered(null)}>
+      <FollowLens src={hovered} label="Entry" />
       {items.map((item, index) => {
         const newsImages =
           item.images.length > 0 ? item.images : item.image ? [item.image] : [];
@@ -50,30 +50,22 @@ export function NewsFeed({ limitCount }: NewsFeedProps) {
             <DialogTrigger asChild>
               <button
                 type="button"
-                data-cursor="Read"
+                data-cursor="Read entry"
                 onMouseEnter={() => setHovered(coverImage || null)}
                 onFocus={() => setHovered(coverImage || null)}
-                className="group relative isolate grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-2 overflow-hidden border-b border-ink/15 py-7 text-left sm:gap-x-10 sm:py-9 lg:grid-cols-[8rem_1fr_1fr_auto]"
+                className="group grid w-full gap-x-10 gap-y-3 border-b border-white/15 py-9 text-left transition-colors duration-500 hover:bg-white/[0.03] lg:grid-cols-[11rem_1.3fr_1fr]"
               >
-                <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-teal-300 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-y-100" />
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 transition-colors group-hover:text-ink">
-                  <span className="hidden lg:inline">{item.date || `0${index + 1}`}</span>
-                  <span className="lg:hidden">0{index + 1}</span>
+                <span className="hud flex items-center gap-2 text-gfp">
+                  <span className="h-1.5 w-1.5 rounded-full bg-gfp" />
+                  Entry {String(index + 1).padStart(2, "0")}
+                  {item.date ? <span className="text-white/45">· {item.date}</span> : null}
                 </span>
-                <span className="font-head text-3xl text-ink transition-transform duration-500 group-hover:translate-x-3 sm:text-4xl lg:text-5xl">
+                <span className="display text-4xl leading-[1] text-bone transition-transform duration-500 group-hover:translate-x-2 sm:text-5xl">
                   {item.title}
                 </span>
-                <span className="col-span-3 col-start-1 line-clamp-2 text-sm leading-relaxed text-slate-600 group-hover:text-ink lg:col-span-1 lg:col-start-3">
-                  {item.date ? (
-                    <span className="mr-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 lg:hidden">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      {item.date}
-                    </span>
-                  ) : null}
-                  {item.summary}
-                </span>
-                <span className="col-start-3 row-start-1 inline-flex h-12 w-12 items-center justify-center rounded-full border border-ink/20 text-ink transition duration-500 group-hover:rotate-45 group-hover:border-ink group-hover:bg-ink group-hover:text-white lg:col-start-4">
-                  <ArrowUpRight className="h-5 w-5" />
+                <span className="flex items-start justify-between gap-6">
+                  <span className="line-clamp-3 text-sm leading-relaxed text-white/60">{item.summary}</span>
+                  <ArrowUpRight className="h-5 w-5 shrink-0 text-white/50 transition duration-500 group-hover:rotate-45 group-hover:text-gfp" />
                 </span>
               </button>
             </DialogTrigger>

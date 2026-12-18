@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/fx/page-hero";
-import { Container } from "@/components/fx/container";
 import { NewsFeed } from "@/components/public/news-feed";
+import { Container } from "@/components/specimen/primitives";
+import { SpecimenHeader } from "@/components/specimen/specimen-header";
 
 export const metadata: Metadata = {
   title: "News",
@@ -16,8 +16,14 @@ export const metadata: Metadata = {
 export default function NewsPage() {
   return (
     <>
-      <PageHero eyebrow="News" title="Latest from" accent="the lab." description="Latest updates from BioSynMat." />
-      <section className="bg-paper py-16 sm:py-24">
+      <SpecimenHeader
+        href="/news"
+        title="Latest from"
+        accent="the lab."
+        description="Latest updates from BioSynMat."
+        variant="communication"
+      />
+      <section className="grain relative overflow-hidden bg-void pb-32 text-bone">
         <Container>
           <NewsFeed />
         </Container>

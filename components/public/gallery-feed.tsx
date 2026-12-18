@@ -53,13 +53,14 @@ export function GalleryFeed({ items }: GalleryFeedProps) {
 
   return (
     <>
-      <div className="grid auto-rows-[140px] gap-4 md:grid-cols-4 md:auto-rows-[170px]">
-        {indexedItems.map((item) => (
+      <div className="grid auto-rows-[160px] gap-3 md:grid-cols-4 md:auto-rows-[190px]">
+        {indexedItems.map((item, index) => (
           <button
             key={item.id}
             type="button"
+            data-cursor="Inspect"
             onClick={() => openModal(item)}
-            className={`group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm ${item.spanClass}`}
+            className={`group relative overflow-hidden rounded-md bg-void text-left ${item.spanClass}`}
           >
             {item.images.length > 0 ? (
               <Image
@@ -67,27 +68,28 @@ export function GalleryFeed({ items }: GalleryFeedProps) {
                 alt={item.title}
                 width={1000}
                 height={700}
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105"
               />
             ) : (
-              <div className="h-full w-full bg-slate-200" />
+              <div className="h-full w-full bg-void-3" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-            <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-white">
-                  {item.title}
-                </p>
-                <p className="truncate text-xs text-white/80">{item.date}</p>
-              </div>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur">
+            <div className="absolute inset-0 bg-gradient-to-t from-void/80 via-void/10 to-transparent" />
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-0 transition duration-500 group-hover:opacity-100">
+              <path d="M4 14V4h10M86 4h10v10M96 86v10H86M14 96H4V86" fill="none" stroke="#7cffb2" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <span className="hud absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-void/60 px-2.5 py-1 text-bone backdrop-blur">
+              <Images className="h-3 w-3" />
+              {String(index + 1).padStart(2, "0")} · {item.images.length}
+            </span>
+            <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
+              <span className="min-w-0">
+                <span className="display block truncate text-2xl text-bone">{item.title}</span>
+                <span className="hud block truncate text-white/70">{item.date}</span>
+              </span>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gfp text-void opacity-0 transition duration-500 group-hover:opacity-100">
                 <Search className="h-4 w-4" />
               </span>
-            </div>
-            <div className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
-              <Images className="h-3.5 w-3.5" />
-              {item.images.length}
-            </div>
+            </span>
           </button>
         ))}
       </div>

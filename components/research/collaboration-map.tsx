@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
-import { Globe2 } from "lucide-react";
 import { feature } from "topojson-client";
 import worldData from "world-atlas/countries-110m.json";
 import type { FeatureCollection, Geometry, GeoJsonProperties } from "geojson";
@@ -87,22 +86,10 @@ export function CollaborationMap() {
   const [hoveredLocation, setHoveredLocation] = useState<(typeof locations)[number] | null>(null);
 
   return (
-    <section className="overflow-hidden rounded-[2rem] bg-ink shadow-[0_40px_80px_-40px_rgba(6,18,26,0.6)]">
-      <div className="relative min-h-[360px] overflow-hidden bg-ink">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(13,148,136,0.22),transparent_35%),radial-gradient(circle_at_80%_70%,rgba(14,116,144,0.2),transparent_35%)]" />
+    <section className="overflow-hidden rounded-md bg-void ring-1 ring-white/10">
+      <div className="relative overflow-hidden">
+        <div className="graticule-dark absolute inset-0" aria-hidden="true" />
         <div className="relative">
-          <div className="flex items-start gap-3 px-5 pt-5 text-white sm:px-8 sm:pt-8">
-            <span className="rounded-2xl bg-teal-400/15 p-3 text-teal-300 ring-1 ring-teal-300/20">
-              <Globe2 className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">
-                Global Network
-              </p>
-              <h2 className="mt-1 text-2xl font-semibold">Research Collaborations</h2>
-            </div>
-          </div>
-
           <div className="relative mx-auto aspect-[2/1] w-full px-1 pb-2" aria-label="Interactive world map">
             <svg
               viewBox="0 0 1000 500"
@@ -121,9 +108,9 @@ export function CollaborationMap() {
                     <path
                       key={countryId}
                       d={pathGenerator(country) ?? undefined}
-                      fill={isHovered ? "#2dd4bf" : isHighlighted ? "#0f766e" : "#334155"}
-                      stroke={isHighlighted ? "#99f6e4" : "#475569"}
-                      strokeWidth={isHighlighted ? 1.8 : 0.65}
+                      fill={isHovered ? "#7cffb2" : isHighlighted ? "rgba(124,255,178,0.22)" : "#14181b"}
+                      stroke={isHighlighted ? "#7cffb2" : "#2a3034"}
+                      strokeWidth={isHighlighted ? 1.2 : 0.5}
                       className={isHighlighted ? "cursor-pointer transition-colors duration-200 outline-none" : ""}
                       tabIndex={location ? 0 : undefined}
                       aria-label={location ? `Collaboration in ${location.name}` : undefined}
@@ -151,14 +138,14 @@ export function CollaborationMap() {
                       aria-label={`City marker for ${marker.name}`}
                       transform={`translate(${x}, ${y})`}
                     >
-                      <path
-                        d="M0 0C-5 0-9 4-9 9C-9 15.6 0 24 0 24S9 15.6 9 9C9 4 5 0 0 0Z"
-                        fill="#fb923c"
-                        stroke="#fff7ed"
-                        strokeWidth="1.2"
-                        transform="translate(0 -24)"
-                      />
-                      <circle cx="0" cy="-15" r="3.2" fill="#fef2f2" />
+                      <circle r="3" fill="#ff4f8b" />
+                      <circle r="3" fill="none" stroke="#ff4f8b" strokeWidth="1">
+                        <animate attributeName="r" from="3" to="16" dur="2.4s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" from="0.9" to="0" dur="2.4s" repeatCount="indefinite" />
+                      </circle>
+                      <text x="7" y="-6" fill="rgba(236,235,230,0.6)" fontSize="9" fontFamily="var(--font-jetbrains), monospace" letterSpacing="1">
+                        {marker.name.toUpperCase()}
+                      </text>
                     </g>
                   );
                 })}
@@ -176,17 +163,18 @@ export function CollaborationMap() {
                         y="-32"
                         width={tooltipWidth}
                         height="27"
-                        rx="8"
-                        fill="#f0fdfa"
-                        stroke="#5eead4"
+                        rx="3"
+                        fill="#ecebe6"
+                        stroke="#7cffb2"
                       />
                       <text
                         x="0"
                         y="-14"
                         textAnchor="middle"
-                        fill="#0f172a"
-                        fontSize="13"
-                        fontWeight="700"
+                        fill="#050607"
+                        fontSize="12"
+                        fontWeight="600"
+                        fontFamily="var(--font-jetbrains), monospace"
                       >
                         {hoveredLocation.shortName}
                       </text>
@@ -196,6 +184,18 @@ export function CollaborationMap() {
 
             </svg>
           </div>
+          <ul className="hud flex flex-wrap gap-2 border-t border-white/10 px-5 py-4 text-white/70 sm:px-8">
+            {locations.map((location) => (
+              <li
+                key={location.countryId}
+                onMouseEnter={() => setHoveredLocation(location)}
+                onMouseLeave={() => setHoveredLocation(null)}
+                className={`rounded-full border px-3 py-1.5 transition ${hoveredLocation?.countryId === location.countryId ? "border-gfp bg-gfp text-void" : "border-white/15"}`}
+              >
+                {location.name} · {location.region}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

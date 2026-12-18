@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { HoverImage } from "@/components/fx/hover-image";
+import { FollowLens } from "@/components/specimen/follow-lens";
 import {
   Dialog,
   DialogClose,
@@ -16,9 +16,11 @@ import type { PublicationRecord } from "@/lib/admin-types";
 
 type PublicationGridProps = {
   items: PublicationRecord[];
+  tone?: "bright" | "dark";
 };
 
-export function PublicationGrid({ items }: PublicationGridProps) {
+export function PublicationGrid({ items, tone = "bright" }: PublicationGridProps) {
+  const dark = tone === "dark";
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const selectedPublication = useMemo(
@@ -30,29 +32,37 @@ export function PublicationGrid({ items }: PublicationGridProps) {
 
   return (
     <>
-      <HoverImage src={hovered} alt="" />
-      <div className="border-t border-ink/15" onMouseLeave={() => setHovered(null)}>
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            data-cursor="Open"
-            onClick={() => setSelectedId(item.id)}
-            onMouseEnter={() => setHovered(item.coverImage || null)}
-            className="group relative isolate grid w-full grid-cols-[auto_1fr] items-center gap-x-5 gap-y-1 overflow-hidden border-b border-ink/15 py-7 text-left sm:gap-x-10 lg:grid-cols-[6rem_1.4fr_1fr]"
-          >
-            <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-ink transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
-            <span className="font-display text-2xl text-teal-700 transition-colors group-hover:text-glow">{item.year}</span>
-            <span className="font-head text-2xl text-ink transition-all duration-500 group-hover:translate-x-3 group-hover:text-white sm:text-3xl">
-              {item.title}
-            </span>
-            <span className="col-span-2 col-start-1 line-clamp-2 text-sm text-slate-500 transition-colors group-hover:text-slate-300 lg:col-span-1 lg:col-start-3">
-              {item.venue ? `${item.venue} · ` : ""}
-              {item.authors}
-            </span>
-          </button>
+      <FollowLens src={hovered} label="Cover" />
+      <ol className={dark ? "border-t border-white/15" : "border-t border-void/15"} onMouseLeave={() => setHovered(null)}>
+        {items.map((item, index) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              data-cursor="Open"
+              onClick={() => setSelectedId(item.id)}
+              onMouseEnter={() => setHovered(item.coverImage || null)}
+              className={`group grid w-full grid-cols-[3rem_1fr] items-baseline gap-x-4 gap-y-2 border-b py-7 text-left transition-colors duration-500 sm:grid-cols-[4.5rem_1fr_auto] sm:gap-x-8 ${dark ? "border-white/15 hover:bg-white/[0.03]" : "border-void/15 hover:bg-void/[0.04]"}`}
+            >
+              <span className={`hud ${dark ? "text-gfp" : "text-void/45"}`}>[{String(index + 1).padStart(2, "0")}]</span>
+              <span>
+                <span className={`display block text-3xl leading-[1.02] transition-transform duration-500 group-hover:translate-x-2 sm:text-[2.6rem] ${dark ? "text-bone" : "text-void"}`}>
+                  {item.title}
+                </span>
+                <span className={`mt-3 block max-w-3xl text-sm leading-relaxed ${dark ? "text-white/60" : "text-void/60"}`}>
+                  {item.authors}
+                  {item.venue ? (
+                    <>
+                      {" · "}
+                      <em className={dark ? "text-white/80" : "text-void/80"}>{item.venue}</em>
+                    </>
+                  ) : null}
+                </span>
+              </span>
+              <span className={`hud col-start-2 sm:col-start-3 sm:row-start-1 ${dark ? "text-white/60" : "text-void/60"}`}>{item.year}</span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <Dialog
         open={Boolean(selectedPublication)}
@@ -96,7 +106,7 @@ export function PublicationGrid({ items }: PublicationGridProps) {
                     href={selectedPublication.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="teal-link inline-flex items-center rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold transition hover:bg-teal-800"
+                    className="inline-flex items-center rounded-full bg-void px-4 py-2 text-sm font-semibold text-bone transition hover:bg-void/80"
                   >
                     View Publication
                   </a>

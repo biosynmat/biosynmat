@@ -71,59 +71,63 @@ export function TeamMembersGrid() {
     return <LoadingIndicator label="Loading team members..." />;
   }
 
+  const stains = ["#7cffb2", "#ff4f8b", "#7b8cff", "#ffb86b"];
+
   return (
-    <div className="grid justify-items-center gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((member, index) => (
-        <article
-          key={member.id}
-          className="team-orb group relative flex w-full max-w-[20rem] flex-col items-center text-center"
-          style={{ animationDelay: `${-index * 1.3}s` }}
-        >
-          <div className="relative aspect-square w-full">
-            {/* membrane of beads */}
-            <svg viewBox="0 0 200 200" aria-hidden="true" className="team-orb-ring absolute -inset-[7%] h-[114%] w-[114%]">
-              {Array.from({ length: 48 }, (_, i) => {
-                const a = (i / 48) * Math.PI * 2;
-                return (
-                  <circle
-                    key={i}
-                    cx={100 + Math.cos(a) * 94}
-                    cy={100 + Math.sin(a) * 94}
-                    r={i % 6 === 0 ? 2.6 : 1.8}
-                    fill={i % 6 === 0 ? "#fb923c" : "#14b8a6"}
-                    opacity={0.75}
+    <div className="grid gap-x-10 gap-y-20 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((member, index) => {
+        const stain = stains[index % stains.length];
+        return (
+          <article key={member.id} className="group relative">
+            <div className="relative aspect-square">
+              <div className="absolute inset-0 overflow-hidden rounded-full bg-void ring-1 ring-white/15">
+                {member.image ? (
+                  <Image
+                    src={member.image}
+                    alt={`Portrait of ${member.name}`}
+                    width={640}
+                    height={640}
+                    className="h-full w-full object-cover object-top grayscale transition duration-[1.2s] group-hover:scale-105 group-hover:grayscale-0"
                   />
-                );
-              })}
-            </svg>
-            <div className="absolute inset-0 overflow-hidden rounded-full bg-ink shadow-[0_40px_80px_-30px_rgba(6,18,26,0.55)] ring-4 ring-white transition duration-700 group-hover:shadow-[0_40px_100px_-20px_rgba(20,184,166,0.6)]">
-              {member.image ? (
-                <Image
-                  src={member.image}
-                  alt={`Portrait of ${member.name}`}
-                  width={640}
-                  height={640}
-                  className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-110"
+                ) : (
+                  <div className="h-full w-full bg-void-3" />
+                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 mix-blend-multiply transition duration-[1.2s] group-hover:opacity-0"
+                  style={{ background: stain }}
                 />
-              ) : (
-                <div className="h-full w-full bg-slate-200" />
-              )}
-              <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-teal-500/0 to-orange-300/0 mix-blend-overlay transition duration-700 group-hover:from-teal-500/35 group-hover:to-orange-300/25" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full"
+                  style={{ boxShadow: `inset 0 0 60px 10px #050607, inset 0 0 0 2px ${stain}88` }}
+                />
+              </div>
+              <svg viewBox="0 0 200 200" aria-hidden="true" className="spin-slow pointer-events-none absolute -inset-[5%] h-[110%] w-[110%] transition duration-700 group-hover:opacity-100 sm:opacity-60">
+                {Array.from({ length: 60 }, (_, i) => {
+                  const a = (i / 60) * Math.PI * 2;
+                  return <circle key={i} cx={100 + Math.cos(a) * 97} cy={100 + Math.sin(a) * 97} r={i % 5 === 0 ? 1.6 : 0.9} fill={stain} />;
+                })}
+              </svg>
             </div>
-          </div>
-          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">{member.role}</p>
-          <h3 className="font-display mt-1 text-4xl font-normal text-ink">{member.name}</h3>
-          <SocialLinks
-            name={member.name}
-            linkedin={member.linkedin}
-            researchgate={member.researchgate}
-            orcid={member.orcid}
-            webofscience={member.webofscience}
-            scopus={member.scopus}
-            className="mt-4 justify-center"
-          />
-        </article>
-      ))}
+            <p className="hud mt-10 flex items-center gap-2 text-white/55">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: stain, boxShadow: `0 0 8px ${stain}` }} />
+              Cell {String(index + 1).padStart(2, "0")} · {member.role}
+            </p>
+            <h3 className="display mt-3 text-5xl text-bone">{member.name}</h3>
+            <SocialLinks
+              name={member.name}
+              linkedin={member.linkedin}
+              researchgate={member.researchgate}
+              orcid={member.orcid}
+              webofscience={member.webofscience}
+              scopus={member.scopus}
+              variant="light"
+              className="mt-5"
+            />
+          </article>
+        );
+      })}
     </div>
   );
 }

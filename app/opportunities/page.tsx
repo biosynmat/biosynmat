@@ -1,17 +1,8 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/fx/page-hero";
-import { Container } from "@/components/fx/container";
-import { Reveal } from "@/components/fx/reveal";
-import {
-  AlertTriangle,
-  ArrowUpRight,
-  BriefcaseBusiness,
-  ExternalLink,
-  FlaskConical,
-  GraduationCap,
-  Mail,
-  MapPin,
-} from "lucide-react";
+import { AlertTriangle, ArrowUpRight, ExternalLink, Mail, MapPin } from "lucide-react";
+import { Micrograph, type MicrographVariant } from "@/components/specimen/micrograph";
+import { Container, Focus, Tag } from "@/components/specimen/primitives";
+import { SpecimenHeader } from "@/components/specimen/specimen-header";
 
 export const metadata: Metadata = {
   title: "Opportunities",
@@ -23,64 +14,86 @@ export const metadata: Metadata = {
   },
 };
 
-const positions = [
+const positions: { title: string; text: string; bench: string; variant: MicrographVariant; color: string }[] = [
   {
-    icon: GraduationCap,
     title: "PhD positions",
     text: "Please contact us via email to find out about current and upcoming PhD openings in the BioSynMat Lab.",
+    bench: "Bench 01",
+    variant: "architecture",
+    color: "#7cffb2",
   },
   {
-    icon: FlaskConical,
     title: "Postdoctoral positions",
     text: "Candidates interested in postdoctoral opportunities are encouraged to contact us via email with their CV, research interests, and a brief statement of motivation.",
+    bench: "Bench 02",
+    variant: "communication",
+    color: "#ff4f8b",
   },
   {
-    icon: BriefcaseBusiness,
     title: "Internship",
     text: "Students interested in completing their bachelor's or master's internship/thesis at the BioSynMat Lab are encouraged to send a brief summary of their research interests along with their CV via email.",
+    bench: "Bench 03",
+    variant: "biohybrid",
+    color: "#7b8cff",
   },
 ];
 
 export default function OpportunitiesPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Opportunities"
+      <SpecimenHeader
+        href="/opportunities"
         title="Build protocells"
         accent="with us."
         description="Interested in becoming part of our research team? We invite motivated candidates to join us. This page is updated frequently with new openings."
+        variant="biohybrid"
       >
         <a
           href="mailto:ananyam@srmist.edu.in"
-          className="group inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3.5 text-sm font-medium text-white transition hover:bg-teal-300 hover:text-ink"
+          data-cursor="Write"
+          className="group inline-flex items-center gap-3 rounded-full bg-gfp px-6 py-4 font-medium text-void transition hover:bg-bone"
         >
           <Mail className="h-4 w-4" />
           Email ananyam@srmist.edu.in
-          <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <ArrowUpRight className="h-4 w-4 transition group-hover:rotate-45" />
         </a>
-      </PageHero>
+      </SpecimenHeader>
 
-      <section className="bg-paper py-20 sm:py-24">
+      {/* Open benches */}
+      <section className="grain relative overflow-hidden bg-void pb-28 text-bone sm:pb-36">
         <Container>
-          <div className="border-t border-ink/15">
+          <Tag className="text-white/60">Open benches · {positions.length}</Tag>
+          <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {positions.map((position, index) => (
-              <Reveal key={position.title} delay={index * 0.08}>
-                <div className="group relative isolate grid gap-6 overflow-hidden border-b border-ink/15 py-12 md:grid-cols-[6rem_1fr_1.1fr] md:items-center md:gap-12">
-                  <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-white transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-y-100" />
-                  <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-ink text-glow transition duration-700 group-hover:rotate-[360deg] group-hover:bg-teal-300 group-hover:text-ink">
-                    <position.icon className="h-7 w-7" />
-                  </span>
-                  <h2 className="font-display text-5xl leading-none text-ink transition-transform duration-500 group-hover:translate-x-3 sm:text-6xl lg:text-7xl">
-                    {position.title}
-                  </h2>
-                  <p className="max-w-lg text-base leading-relaxed text-slate-600">{position.text}</p>
+              <Focus key={position.title} delay={index * 0.1} as="article">
+                <div className="group flex h-full flex-col overflow-hidden rounded-md bg-void-2 ring-1 ring-white/10 transition duration-500 hover:ring-white/30">
+                  <div className="relative h-56 overflow-hidden">
+                    <div className="h-full w-full transition duration-[1.2s] group-hover:scale-110">
+                      <Micrograph variant={position.variant} />
+                    </div>
+                    <span className="hud absolute left-4 top-4 flex items-center gap-2 text-white/80">
+                      <span className="blink h-1.5 w-1.5 rounded-full" style={{ background: position.color }} />
+                      {position.bench} · Open
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-6 sm:p-8">
+                    <h2 className="display text-5xl leading-[0.95]">{position.title}</h2>
+                    <p className="mt-5 flex-1 text-base leading-relaxed text-white/65">{position.text}</p>
+                    <a
+                      href={`mailto:ananyam@srmist.edu.in?subject=${encodeURIComponent(`Application: ${position.title}`)}`}
+                      className="hud mt-8 inline-flex items-center gap-2 transition hover:text-gfp"
+                      style={{ color: position.color }}
+                    >
+                      Apply by email <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
                 </div>
-              </Reveal>
+              </Focus>
             ))}
           </div>
 
-          <Reveal>
-            <div className="mt-8 flex gap-4 rounded-[1.5rem] border border-amber-200 bg-amber-50 p-6 text-amber-900">
+          <Focus className="mt-6">
+            <div className="flex gap-4 rounded-md border border-[#ffb86b]/40 bg-[#ffb86b]/10 p-6 text-[#ffd9ad]">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
               <p className="text-sm leading-relaxed">
                 <span className="font-semibold">Important: </span>
@@ -88,36 +101,39 @@ export default function OpportunitiesPage() {
                 message, as emails without a proper subject may be filtered and might not receive a response.
               </p>
             </div>
-          </Reveal>
+          </Focus>
         </Container>
       </section>
 
-      <section className="bg-white py-20 sm:py-24">
-        <Container className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <Reveal>
-            <p className="eyebrow text-teal-700">Contact and location</p>
-            <h2 className="font-display mt-4 text-5xl leading-[1.05] text-ink sm:text-6xl">
-              Come say <em className="text-gradient-dark">hello.</em>
+      {/* Contact + map */}
+      <section className="graticule bg-bone py-28 text-void sm:py-36">
+        <Container className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <Tag color="#d0175f" className="text-void/60">
+              Contact and location
+            </Tag>
+            <h2 className="display mt-8 text-6xl sm:text-8xl">
+              Come say <em className="text-[#d0175f]">hello.</em>
             </h2>
-            <div className="mt-8 space-y-6">
+            <div className="mt-10 space-y-8">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                <p className="hud inline-flex items-center gap-1.5 text-void/55">
                   <Mail className="h-3.5 w-3.5" />
                   Email
                 </p>
-                <a href="mailto:ananyam@srmist.edu.in" className="mt-2 block text-lg text-ink underline decoration-teal-300 underline-offset-4 hover:decoration-teal-600">
+                <a href="mailto:ananyam@srmist.edu.in" className="display mt-2 block text-3xl underline decoration-void/20 underline-offset-4 hover:decoration-[#d0175f]">
                   ananyam@srmist.edu.in
                 </a>
-                <a href="mailto:ananyaq27@gmail.com" className="mt-1 block text-lg text-ink underline decoration-teal-300 underline-offset-4 hover:decoration-teal-600">
+                <a href="mailto:ananyaq27@gmail.com" className="display mt-1 block text-3xl underline decoration-void/20 underline-offset-4 hover:decoration-[#d0175f]">
                   ananyaq27@gmail.com
                 </a>
               </div>
               <div>
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                <p className="hud inline-flex items-center gap-1.5 text-void/55">
                   <MapPin className="h-3.5 w-3.5" />
                   Address
                 </p>
-                <p className="mt-2 text-base leading-relaxed text-slate-700">
+                <p className="mt-2 max-w-md text-lg leading-relaxed text-void/75">
                   Department of Chemistry, SRM Institute of Science and Technology, SRM Nagar, Kattankulathur, Tamil
                   Nadu 603203
                 </p>
@@ -125,27 +141,28 @@ export default function OpportunitiesPage() {
                   href="https://maps.app.goo.gl/W1w41B2wLas4V69D7"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-900"
+                  className="hud mt-4 inline-flex items-center gap-1.5 text-[#d0175f] hover:text-void"
                 >
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-3.5 w-3.5" />
                   Open in Google Maps
                 </a>
               </div>
             </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="overflow-hidden rounded-[2rem] border border-slate-200 shadow-[0_40px_80px_-40px_rgba(6,18,26,0.5)]">
+          </div>
+          <Focus>
+            <div className="relative overflow-hidden rounded-md ring-1 ring-void/15">
               <iframe
                 title="Department of Chemistry, SRMIST map"
                 src="https://www.google.com/maps?q=Department%20of%20Chemistry%2C%20SRM%20Institute%20of%20Science%20and%20Technology%2C%20SRM%20Nagar%2C%20Kattankulathur%2C%20Tamil%20Nadu%20603203&output=embed"
                 width="100%"
-                height="440"
+                height="480"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="block"
+                className="block grayscale-[0.6]"
               />
+              <div className="hud pointer-events-none absolute left-4 top-4 rounded-full bg-void px-3 py-1.5 text-bone">12.8231° N · 80.0444° E</div>
             </div>
-          </Reveal>
+          </Focus>
         </Container>
       </section>
     </>

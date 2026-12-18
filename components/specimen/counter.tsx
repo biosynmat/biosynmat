@@ -3,15 +3,8 @@
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-type CountUpProps = {
-  to: number;
-  prefix?: string;
-  suffix?: string;
-  duration?: number;
-  className?: string;
-};
-
-export function CountUp({ to, prefix = "", suffix = "", duration = 1.8, className }: CountUpProps) {
+/** A readout that spins up to its value when it comes into view. */
+export function Counter({ to, suffix = "", pad = 0, className }: { to: number; suffix?: string; pad?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useReducedMotion();
@@ -23,18 +16,13 @@ export function CountUp({ to, prefix = "", suffix = "", duration = 1.8, classNam
       setValue(to);
       return;
     }
-    const controls = animate(0, to, {
-      duration,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (latest) => setValue(Math.round(latest)),
-    });
+    const controls = animate(0, to, { duration: 2, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setValue(Math.round(v)) });
     return () => controls.stop();
-  }, [inView, to, duration, reduce]);
+  }, [inView, reduce, to]);
 
   return (
     <span ref={ref} className={className}>
-      {prefix}
-      {new Intl.NumberFormat("en").format(value)}
+      {String(value).padStart(pad, "0")}
       {suffix}
     </span>
   );

@@ -1,0 +1,391 @@
+"use client";
+
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useEffect, useRef } from "react";
+
+const RC = 40; // protocell radius, world units (µm-ish)
+const BEADS = 110;
+const BEAD_R = ((2 * Math.PI * RC) / BEADS) * 0.42;
+const THETA0 = -0.42;
+const ZMAX = 1400;
+
+type RGB = readonly [number, number, number];
+const GFP: RGB = [124, 255, 178];
+const RFP: RGB = [255, 79, 139];
+const DAPI: RGB = [123, 140, 255];
+const AMBER: RGB = [255, 184, 107];
+const rgba = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a))})`;
+
+function rand(seed: number) {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+type Cell = { x: number; y: number; id: number };
+
+function buildTissue(): Cell[] {
+  const cells: Cell[] = [];
+  const dx = RC * 2.06;
+  const dy = dx * 0.866;
+  let id = 0;
+  for (let row = -16; row <= 16; row++) {
+    for (let col = -20; col <= 20; col++) {
+      const x = col * dx + (row % 2 ? dx / 2 : 0);
+      const y = row * dy;
+      cells.push({ x: x + (rand(id) - 0.5) * 4, y: y + (rand(id + 9) - 0.5) * 4, id: id++ });
+    }
+  }
+  // the specimen we dive into sits exactly at the origin
+  const target = cells.reduce((best, c) => (Math.hypot(c.x, c.y) < Math.hypot(best.x, best.y) ? c : best));
+  target.x = 0;
+  target.y = 0;
+  target.id = -1;
+  return cells;
+}
+
+const stages = [
+  { from: 0.1, to: 0.3, mag: "×40", title: "A prototissue", body: "Thousands of synthetic cells, packed together and passing signals like living tissue." },
+  { from: 0.32, to: 0.52, mag: "×400", title: "One protocell", body: "A compartment we design from scratch: its size, its cargo, its chemistry." },
+  { from: 0.54, to: 0.74, mag: "×4,000", title: "Its membrane", body: "A shell of colloidal particles that decides what gets in, what gets out, and when." },
+  { from: 0.76, to: 0.97, mag: "×40,000", title: "Molecules", body: "Self-assembly writes the rules. Get them right and matter starts to behave like life." },
+];
+
+function Stage({ progress, stage, index }: { progress: MotionValue<number>; stage: (typeof stages)[number]; index: number }) {
+  const opacity = useTransform(progress, [stage.from, stage.from + 0.04, stage.to - 0.04, stage.to], [0, 1, 1, 0]);
+  const y = useTransform(progress, [stage.from, stage.from + 0.05, stage.to], [40, 0, -30]);
+  const blur = useTransform(progress, [stage.from, stage.from + 0.05, stage.to - 0.04, stage.to], ["blur(12px)", "blur(0px)", "blur(0px)", "blur(12px)"]);
+  return (
+    <motion.div style={{ opacity, y, filter: blur }} className="absolute inset-x-0 bottom-0">
+      <p className="hud text-white/60">
+        Stage 0{index + 1} / 04 · Objective {stage.mag}
+      </p>
+      <h2 className="display mt-3 text-6xl text-bone sm:text-8xl lg:text-[8.5rem]">
+        <em>{stage.title}</em>
+      </h2>
+      <p className="mt-5 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">{stage.body}</p>
+    </motion.div>
+  );
+}
+
+/** "Powers of ten" for synthetic life: scrolling turns the magnification from tissue down to molecules. */
+export function ZoomJourney() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const magRef = useRef<HTMLSpanElement | null>(null);
+  const barRef = useRef<HTMLSpanElement | null>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const introOpacity = useTransform(scrollYProgress, [0, 0.07], [1, 0]);
+  const introBlur = useTransform(scrollYProgress, [0, 0.07], ["blur(0px)", "blur(14px)"]);
+  const introScale = useTransform(scrollYProgress, [0, 0.07], [1, 1.08]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const cells = buildTissue();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pointer = { x: -1e4, y: -1e4 };
+    let w = 0;
+    let h = 0;
+    let frame = 0;
+    let p = scrollYProgress.get();
+    const start = performance.now();
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      w = r.width;
+      h = r.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    };
+
+    const glow = (x: number, y: number, r: number, c: RGB, a: number) => {
+      if (r < 0.5 || a < 0.004) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(c, a));
+      g.addColorStop(0.45, rgba(c, a * 0.3));
+      g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    const dot = (x: number, y: number, r: number, c: RGB, a: number) => {
+      if (r < 0.3 || a < 0.004) return;
+      ctx.fillStyle = rgba(c, a);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    const visible = (x: number, y: number, r: number) => x > -r && y > -r && x < w + r && y < h + r;
+
+    const draw = (now: number) => {
+      const t = reduceMotion ? 4 : (now - start) / 1000;
+      const target = scrollYProgress.get();
+      p += (target - p) * (reduceMotion ? 1 : 0.12);
+      const q = smooth(0.06, 0.97, p);
+      const z = Math.exp(Math.log(ZMAX) * q);
+      const pan = smooth(0.12, 0.62, p);
+      const bx = Math.cos(THETA0) * RC;
+      const by = Math.sin(THETA0) * RC;
+      const camX = bx * pan + Math.sin(t * 0.1) * (1 - pan) * 6;
+      const camY = by * pan + Math.cos(t * 0.13) * (1 - pan) * 4;
+      // keep the membrane horizontal-ish on the way down: rotate the world slowly
+      const rot = -THETA0 * pan - Math.PI / 2 * pan;
+      const cos = Math.cos(rot);
+      const sin = Math.sin(rot);
+      const sx = (x: number, y: number) => {
+        const dx = x - camX;
+        const dy = y - camY;
+        return [w / 2 + (dx * cos - dy * sin) * z, h / 2 + (dx * sin + dy * cos) * z] as const;
+      };
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#050607";
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+
+      const waveX = Math.cos(t * 0.2) * 300;
+      const waveY = Math.sin(t * 0.17) * 200;
+      const beadMix = smooth(2.2, 7, z);
+
+      // ---- cells of the tissue
+      for (const c of cells) {
+        const [x, y] = sx(c.x, c.y);
+        const r = RC * z;
+        if (!visible(x, y, r * 1.3)) continue;
+        const isTarget = c.id === -1;
+        const d = Math.hypot(c.x - waveX, c.y - waveY);
+        const wave = Math.pow(0.5 + 0.5 * Math.sin(t * 1.8 - d / 70), 10);
+        const near = Math.max(0, 1 - Math.hypot(x - pointer.x, y - pointer.y) / Math.max(120, r * 2.5));
+        const b = 0.3 + wave * 0.5 + near * 0.5 + (isTarget ? 0.25 : 0);
+        if (r < 900) glow(x, y, r * 1.1, GFP, (0.05 + b * 0.1) * (isTarget ? 1 - beadMix * 0.6 : 1));
+        const ringAlpha = (0.25 + b * 0.55) * (isTarget ? 1 - beadMix : 1);
+        if (ringAlpha > 0.01 && r < 4000) {
+          ctx.strokeStyle = rgba(GFP, ringAlpha);
+          ctx.lineWidth = Math.max(1, Math.min(3, r * 0.03));
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.95, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // cargo: coacervate droplets
+        const n = isTarget ? 9 : 3;
+        for (let k = 0; k < n; k++) {
+          const seed = (isTarget ? 999 : c.id) + k * 13;
+          const a = rand(seed) * Math.PI * 2 + t * 0.15 * (rand(seed + 1) - 0.5);
+          const rr = RC * 0.55 * Math.sqrt(rand(seed + 2));
+          const [cx, cy] = sx(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr);
+          const cr = RC * (0.06 + rand(seed + 3) * 0.08) * z;
+          if (!visible(cx, cy, cr * 3)) continue;
+          glow(cx, cy, cr * 2.6, RFP, 0.25 + b * 0.2);
+          dot(cx, cy, cr, RFP, 0.55 + b * 0.35);
+        }
+        if (!isTarget && wave > 0.65 && r > 3) dot(x, y, r * 0.08, AMBER, wave * 0.7);
+      }
+
+      // ---- the target's membrane, resolved into particles
+      if (beadMix > 0.01) {
+        for (let i = 0; i < BEADS; i++) {
+          const a = THETA0 + (i / BEADS) * Math.PI * 2;
+          const wob = Math.sin(t * 0.8 + i) * 0.04;
+          const wx = Math.cos(a) * (RC + wob);
+          const wy = Math.sin(a) * (RC + wob);
+          const [x, y] = sx(wx, wy);
+          const r = BEAD_R * z;
+          if (!visible(x, y, r * 3)) continue;
+          const deep = i === 0 ? 1 - smooth(120, 400, z) * 0.85 : 1;
+          glow(x, y, r * 2.6, DAPI, 0.3 * beadMix * deep);
+          dot(x, y, r, DAPI, 0.85 * beadMix * (1 - smooth(260, 700, z) * (i === 0 ? 0.75 : 0)));
+          if (r > 6) dot(x - r * 0.35, y - r * 0.35, r * 0.3, [225, 232, 255], 0.45 * beadMix * (i === 0 ? 1 - smooth(200, 500, z) : 1));
+        }
+      }
+
+      // ---- signal molecules slipping through the gaps
+      const sig = smooth(15, 60, z) * (1 - smooth(500, 1100, z) * 0.7);
+      if (sig > 0.01) {
+        for (let g = -3; g <= 3; g++) {
+          const ga = THETA0 + ((g + 0.5) / BEADS) * Math.PI * 2;
+          const nx = Math.cos(ga);
+          const ny = Math.sin(ga);
+          for (let k = 0; k < 4; k++) {
+            const u = ((t * 0.12 + k / 4 + g * 0.37) % 1 + 1) % 1;
+            const radial = RC + 4 - u * 8;
+            const wx = nx * radial + Math.sin(u * 9 + k) * 0.15 * -ny;
+            const wy = ny * radial + Math.sin(u * 9 + k) * 0.15 * nx;
+            const [x, y] = sx(wx, wy);
+            const r = 0.08 * z;
+            if (!visible(x, y, r * 4)) continue;
+            glow(x, y, r * 4, RFP, 0.55 * sig);
+            dot(x, y, r, RFP, sig);
+          }
+        }
+      }
+
+      // ---- inside one particle: supramolecular fibres
+      const fib = smooth(140, 420, z);
+      if (fib > 0.01) {
+        const [x0, y0] = sx(Math.cos(THETA0) * RC, Math.sin(THETA0) * RC);
+        const R0 = BEAD_R * z;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x0, y0, R0, 0, Math.PI * 2);
+        ctx.clip();
+        glow(x0, y0, R0 * 1.1, DAPI, 0.12 * fib);
+        const strands = 16;
+        for (let s = 0; s < strands; s++) {
+          const ang = rand(s + 40) * Math.PI;
+          const off = (rand(s + 80) - 0.5) * 1.7 * R0;
+          const ux = Math.cos(ang);
+          const uy = Math.sin(ang);
+          const px = -uy;
+          const py = ux;
+          const amp = R0 * 0.025;
+          const col = s % 3 === 0 ? GFP : DAPI;
+          for (let strand = 0; strand < 2; strand++) {
+            ctx.beginPath();
+            for (let k = 0; k <= 80; k++) {
+              const l = (k / 80 - 0.5) * 2.2 * R0;
+              const phase = l / (R0 * 0.06) + t * 1.5 + strand * Math.PI;
+              const x = x0 + ux * l + px * (off + Math.sin(phase) * amp);
+              const y = y0 + uy * l + py * (off + Math.sin(phase) * amp);
+              if (k === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = rgba(col, 0.55 * fib);
+            ctx.lineWidth = Math.max(1, R0 * 0.006);
+            ctx.stroke();
+          }
+          for (let k = 0; k < 18; k++) {
+            const l = ((k / 18 + t * 0.02 * (s % 2 ? 1 : -1)) % 1 - 0.5) * 2.2 * R0;
+            dot(x0 + ux * l + px * off, y0 + uy * l + py * off, R0 * 0.012, col, 0.9 * fib);
+          }
+        }
+        // free monomers joining the stack
+        for (let k = 0; k < 40; k++) {
+          const a = rand(k + 500) * Math.PI * 2 + t * 0.1;
+          const rr = R0 * Math.sqrt(rand(k + 600));
+          dot(x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr, R0 * 0.008, GFP, 0.6 * fib);
+        }
+        ctx.restore();
+        ctx.strokeStyle = rgba(DAPI, 0.6 * fib);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x0, y0, R0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      // vignette like an eyepiece
+      const v = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+      v.addColorStop(0, "rgba(5,6,7,0)");
+      v.addColorStop(1, "rgba(5,6,7,0.85)");
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, w, h);
+
+      const mag = Math.round(4 * z);
+      if (magRef.current) magRef.current.textContent = `×${mag.toLocaleString("en")}`;
+      if (barRef.current) {
+        const um = 50 / z;
+        barRef.current.textContent = um >= 1 ? `${um.toFixed(um < 10 ? 1 : 0)} µm` : `${Math.round(um * 1000)} nm`;
+      }
+    };
+
+    const loop = (now: number) => {
+      draw(now);
+      frame = requestAnimationFrame(loop);
+    };
+    const onMove = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - r.left;
+      pointer.y = e.clientY - r.top;
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    frame = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, [scrollYProgress]);
+
+  return (
+    <section ref={sectionRef} className="relative h-[560vh] bg-void" aria-label="Zoom from tissue to molecules">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+
+        {/* eyepiece reticle */}
+        <svg aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[86vmin] w-[86vmin] -translate-x-1/2 -translate-y-1/2 text-white/15" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="99" fill="none" stroke="currentColor" strokeWidth="0.3" />
+          <line x1="100" y1="0" x2="100" y2="8" stroke="currentColor" strokeWidth="0.3" />
+          <line x1="100" y1="192" x2="100" y2="200" stroke="currentColor" strokeWidth="0.3" />
+          <line x1="0" y1="100" x2="8" y2="100" stroke="currentColor" strokeWidth="0.3" />
+          <line x1="192" y1="100" x2="200" y2="100" stroke="currentColor" strokeWidth="0.3" />
+          <line x1="96" y1="100" x2="104" y2="100" stroke="currentColor" strokeWidth="0.3" />
+          <line x1="100" y1="96" x2="100" y2="104" stroke="currentColor" strokeWidth="0.3" />
+        </svg>
+
+        {/* opening title */}
+        <motion.div
+          style={reduce ? undefined : { opacity: introOpacity, filter: introBlur, scale: introScale }}
+          className="pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-28 sm:px-8 lg:px-12 lg:pb-24"
+        >
+          <p className="hud text-gfp">BioSynMat Lab · Department of Chemistry · SRMIST, Chennai</p>
+          <h1 className="display mt-5 text-[19vw] text-bone sm:text-[13vw] lg:text-[10.5vw]">
+            Life, built
+            <br />
+            from the <em className="stain-gfp glow-gfp">bottom&nbsp;up.</em>
+          </h1>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
+            <p className="max-w-md text-base leading-relaxed text-white/70 sm:text-lg">
+              We engineer protocells, prototissues and biohybrid systems: minimal, synthetic models of how life organises
+              itself.
+            </p>
+            <p className="hud flex items-center gap-3 text-white/70">
+              <span className="relative block h-9 w-5 rounded-full border border-white/40">
+                <span className="absolute left-1/2 top-1.5 h-2 w-0.5 -translate-x-1/2 animate-bounce rounded-full bg-gfp" />
+              </span>
+              Scroll to turn the
+              <br />
+              magnification up
+            </p>
+          </div>
+        </motion.div>
+
+        {/* stage captions */}
+        <div className="pointer-events-none absolute inset-x-5 bottom-28 top-0 sm:inset-x-8 lg:inset-x-12 lg:bottom-24">
+          {stages.map((stage, index) => (
+            <Stage key={stage.title} stage={stage} index={index} progress={scrollYProgress} />
+          ))}
+        </div>
+
+        {/* instrument readout */}
+        <div className="hud pointer-events-none absolute inset-x-5 bottom-6 flex items-end justify-between text-white/70 sm:inset-x-8 lg:inset-x-12">
+          <span className="flex items-center gap-4">
+            <span>
+              Objective <span ref={magRef} className="text-bone">×4</span>
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="block h-px w-16 bg-bone" />
+              <span ref={barRef} className="text-bone">
+                12 µm
+              </span>
+            </span>
+          </span>
+          <span className="hidden sm:block">Live specimen · Fluorescence · Ex 488 / 561 nm</span>
+        </div>
+      </div>
+    </section>
+  );
+}

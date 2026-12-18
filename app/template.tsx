@@ -1,14 +1,23 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
-/** Each navigation lifts a membrane curtain off the new page. */
+/** Every page change is an aperture opening onto a new specimen, racked from blur into focus. */
 export default function Template({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
+  const radius = useMotionValue(0);
+  const mask = useMotionTemplate`radial-gradient(circle at 50% 50%, transparent ${radius}vmax, black calc(${radius}vmax + 1px))`;
+
+  useEffect(() => {
+    if (reduce || isAdmin) return;
+    radius.set(0);
+    const controls = animate(radius, 110, { duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.05 });
+    return () => controls.stop();
+  }, [pathname, radius, reduce, isAdmin]);
 
   if (reduce || isAdmin) return <>{children}</>;
 
@@ -16,24 +25,22 @@ export default function Template({ children }: { children: ReactNode }) {
     <>
       <motion.div
         aria-hidden="true"
-        className="route-curtain pointer-events-none fixed inset-0 z-[90] flex items-center justify-center bg-ink"
-        initial={{ clipPath: "ellipse(150% 150% at 50% 100%)" }}
-        animate={{ clipPath: "ellipse(150% 0% at 50% 0%)" }}
-        transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1], delay: 0.05 }}
-      >
-        <motion.span
-          className="font-display text-5xl italic text-glow sm:text-7xl"
-          initial={{ opacity: 1, y: 0 }}
-          animate={{ opacity: 0, y: -40 }}
-          transition={{ duration: 0.4, ease: "easeIn" }}
-        >
-          BioSynMat
-        </motion.span>
-      </motion.div>
+        className="pointer-events-none fixed inset-0 z-[95] bg-void"
+        style={{ WebkitMaskImage: mask, maskImage: mask }}
+      />
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+        initial={{ filter: "blur(18px)", scale: 1.04 }}
+        animate={{ filter: "blur(0px)", scale: 1 }}
+        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        onAnimationComplete={() => {
+          // leave no filter/transform behind: it would break position: sticky and fixed children
+          const el = document.getElementById("page-focus");
+          if (el) {
+            el.style.filter = "";
+            el.style.transform = "";
+          }
+        }}
+        id="page-focus"
       >
         {children}
       </motion.div>
