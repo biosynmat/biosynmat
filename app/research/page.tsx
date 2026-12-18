@@ -39,7 +39,7 @@ export default function ResearchPage() {
         accent="minimal models of life."
         description="Our research program investigates how synthetic protocells can model natural cellular behavior and scale toward higher-order tissue-like systems."
       >
-        <nav aria-label="Research themes" className="mt-10 flex flex-wrap gap-2">
+        <nav aria-label="Research themes" className="flex max-w-xl flex-wrap gap-2">
           {researchSchemes.map((scheme, index) => (
             <a
               key={scheme.id}

@@ -5,7 +5,6 @@ import { PublicationsFeed } from "@/components/public/publications-feed";
 import { Container, SectionHeading } from "@/components/fx/container";
 import { Reveal, SplitWords } from "@/components/fx/reveal";
 import { ProtocellField } from "@/components/fx/protocell-field";
-import { Spotlight } from "@/components/fx/spotlight";
 import { JourneyPath } from "@/components/pi/journey-path";
 import { piDetails } from "@/lib/site-data";
 import { normalizeExternalUrl } from "@/lib/utils";
@@ -186,7 +185,7 @@ export default function MeetPiPage() {
           <div className="mt-14 grid gap-6 lg:grid-cols-3">
             {achievementGroups.map((group, groupIndex) => (
               <Reveal key={group.title} delay={groupIndex * 0.1}>
-                <Spotlight className="h-full rounded-[2rem] border border-slate-200 bg-paper p-7 sm:p-8">
+                <div className="h-full border-t-2 border-ink pt-6">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-glow">
                       <group.icon className="h-5 w-5" />
@@ -198,7 +197,7 @@ export default function MeetPiPage() {
                     {group.list.map((item) => {
                       const year = yearOf(item);
                       return (
-                        <li key={item} className="flex gap-4 border-t border-slate-200 pt-4 text-sm leading-relaxed text-slate-700">
+                        <li key={item} className="flex gap-4 border-t border-ink/10 pt-4 text-sm leading-relaxed text-slate-700 transition hover:translate-x-1 hover:text-ink">
                           <span className="w-10 shrink-0 font-semibold tabular-nums text-teal-700">
                             {year ?? <Award className="h-4 w-4" />}
                           </span>
@@ -207,7 +206,7 @@ export default function MeetPiPage() {
                       );
                     })}
                   </ul>
-                </Spotlight>
+                </div>
               </Reveal>
             ))}
           </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { HoverImage } from "@/components/fx/hover-image";
 import {
   Dialog,
   DialogClose,
@@ -19,107 +20,37 @@ type PublicationGridProps = {
 
 export function PublicationGrid({ items }: PublicationGridProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [currentSlide, setCurrentSlide] = useState(0);
 
   const selectedPublication = useMemo(
     () => items.find((item) => item.id === selectedId) ?? null,
     [items, selectedId],
   );
 
-  const slideshowItems = useMemo(
-    () => items.filter((item) => Boolean(item.coverImage)),
-    [items],
-  );
-  const safeCurrentSlide =
-    slideshowItems.length > 0 ? currentSlide % slideshowItems.length : 0;
-
-  useEffect(() => {
-    if (slideshowItems.length <= 1) {
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slideshowItems.length);
-    }, 4000);
-
-    return () => clearInterval(timer);
-  }, [slideshowItems.length]);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   return (
     <>
-      {slideshowItems.length > 0 ? (
-        <section className="mb-10 rounded-[2rem] border border-slate-200 bg-white p-3 shadow-[0_40px_80px_-40px_rgba(6,18,26,0.35)] sm:p-4">
-          <div className="relative h-[360px] overflow-hidden rounded-xl border border-slate-200 bg-white sm:h-[460px]">
-            {slideshowItems.map((item, index) => (
-              <button
-                key={`slide-${item.id}`}
-                type="button"
-                onClick={() => setSelectedId(item.id)}
-                className={`absolute inset-0 transition-opacity duration-700 ${index === safeCurrentSlide ? "opacity-100" : "pointer-events-none opacity-0"}`}
-                aria-label={`Open ${item.title}`}
-              >
-                <div className="flex h-full flex-col">
-                  <div className="relative flex-1 bg-slate-100 p-3">
-                    <Image
-                      src={item.coverImage ?? ""}
-                      alt={`${item.title} cover`}
-                      fill
-                      className="object-contain p-3"
-                    />
-                  </div>
-                  <div className="border-t border-slate-200 bg-white p-4 text-left sm:p-5">
-                    <p className="line-clamp-2 text-base font-bold leading-tight text-slate-900 sm:text-xl">
-                      {item.title}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-xs font-medium text-slate-700 sm:text-sm">
-                      {item.authors}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-          {slideshowItems.length > 1 ? (
-            <div className="mt-3 flex items-center justify-center gap-2">
-              {slideshowItems.map((item, index) => (
-                <button
-                  key={`slide-dot-${item.id}`}
-                  type="button"
-                  onClick={() => setCurrentSlide(index)}
-                  className={`h-2.5 rounded-full transition-all ${index === safeCurrentSlide ? "w-6 bg-teal-700" : "w-2.5 bg-slate-300 hover:bg-slate-400"}`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <HoverImage src={hovered} alt="" />
+      <div className="border-t border-ink/15" onMouseLeave={() => setHovered(null)}>
         {items.map((item) => (
-          <article
+          <button
             key={item.id}
-            className="flex flex-col rounded-[1.75rem] border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-teal-400 hover:shadow-[0_30px_60px_-30px_rgba(15,118,110,0.4)]"
+            type="button"
+            data-cursor="Open"
+            onClick={() => setSelectedId(item.id)}
+            onMouseEnter={() => setHovered(item.coverImage || null)}
+            className="group relative isolate grid w-full grid-cols-[auto_1fr] items-center gap-x-5 gap-y-1 overflow-hidden border-b border-ink/15 py-7 text-left sm:gap-x-10 lg:grid-cols-[6rem_1.4fr_1fr]"
           >
-            <div
-              className={`mb-3 h-2 rounded-full bg-gradient-to-r ${item.coverTone}`}
-              aria-hidden
-            />
-            <h3 className="font-display text-2xl leading-tight text-ink">
+            <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-ink transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
+            <span className="font-display text-2xl text-teal-700 transition-colors group-hover:text-glow">{item.year}</span>
+            <span className="font-display text-2xl leading-tight text-ink transition-all duration-500 group-hover:translate-x-3 group-hover:text-white sm:text-3xl">
               {item.title}
-            </h3>
-            <p className="mt-2 text-sm text-slate-700">{item.authors}</p>
-            <p className="mb-5 mt-1 text-sm text-slate-500">
-              {item.venue ? `${item.venue} • ${item.year}` : String(item.year)}
-            </p>
-            <button
-              type="button"
-              onClick={() => setSelectedId(item.id)}
-              className="mt-auto inline-flex w-fit items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white"
-            >
-              View More
-            </button>
-          </article>
+            </span>
+            <span className="col-span-2 col-start-1 line-clamp-2 text-sm text-slate-500 transition-colors group-hover:text-slate-300 lg:col-span-1 lg:col-start-3">
+              {item.venue ? `${item.venue} · ` : ""}
+              {item.authors}
+            </span>
+          </button>
         ))}
       </div>
 

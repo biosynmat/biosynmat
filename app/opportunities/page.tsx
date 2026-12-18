@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/fx/page-hero";
 import { Container } from "@/components/fx/container";
 import { Reveal } from "@/components/fx/reveal";
-import { Spotlight } from "@/components/fx/spotlight";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -53,7 +52,7 @@ export default function OpportunitiesPage() {
       >
         <a
           href="mailto:ananyam@srmist.edu.in"
-          className="group mt-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-400 to-cyan-300 px-7 py-4 text-sm font-semibold text-ink transition hover:shadow-[0_0_40px_rgba(94,234,212,0.6)]"
+          className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-400 to-cyan-300 px-7 py-4 text-sm font-semibold text-ink transition hover:shadow-[0_0_40px_rgba(94,234,212,0.6)]"
         >
           <Mail className="h-4 w-4" />
           Email ananyam@srmist.edu.in
@@ -63,17 +62,19 @@ export default function OpportunitiesPage() {
 
       <section className="bg-paper py-20 sm:py-24">
         <Container>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="border-t border-ink/15">
             {positions.map((position, index) => (
               <Reveal key={position.title} delay={index * 0.08}>
-                <Spotlight className="group h-full rounded-[2rem] border border-slate-200 bg-white p-8 transition duration-500 hover:-translate-y-1 hover:border-teal-300">
-                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-glow transition duration-500 group-hover:rotate-6 group-hover:scale-110">
-                    <position.icon className="h-6 w-6" />
+                <div className="group relative isolate grid gap-6 overflow-hidden border-b border-ink/15 py-12 md:grid-cols-[6rem_1fr_1.1fr] md:items-center md:gap-12">
+                  <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-white transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-y-100" />
+                  <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-ink text-glow transition duration-700 group-hover:rotate-[360deg] group-hover:bg-teal-300 group-hover:text-ink">
+                    <position.icon className="h-7 w-7" />
                   </span>
-                  <p className="font-display mt-8 text-sm text-teal-700">0{index + 1}</p>
-                  <h2 className="font-display mt-1 text-4xl text-ink">{position.title}</h2>
-                  <p className="mt-4 text-sm leading-relaxed text-slate-600">{position.text}</p>
-                </Spotlight>
+                  <h2 className="font-display text-5xl leading-none text-ink transition-transform duration-500 group-hover:translate-x-3 sm:text-6xl lg:text-7xl">
+                    {position.title}
+                  </h2>
+                  <p className="max-w-lg text-base leading-relaxed text-slate-600">{position.text}</p>
+                </div>
               </Reveal>
             ))}
           </div>

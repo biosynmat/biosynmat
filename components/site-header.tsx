@@ -4,206 +4,252 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { navLinks } from "@/lib/site-data";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { navLinks, piDetails } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
+import { ThemeArt } from "@/components/research/theme-art";
+import { GooDroplets } from "@/components/home/goo-droplets";
 
-const CTA_HREF = "/opportunities";
+const allLinks = [...navLinks, { href: "/research/funding", label: "Funding" }];
+
+const blurbs: Record<string, string> = {
+  "/": "Where matter behaves like life.",
+  "/meet-ananya-mishra": "The principal investigator and her journey.",
+  "/team": "The people building protocells.",
+  "/research": "Four questions about synthetic life.",
+  "/publications": "Our work, in print.",
+  "/news": "What's new in the lab.",
+  "/gallery": "Life in the lab, in pictures.",
+  "/opportunities": "PhD, postdoc and internship positions.",
+  "/research/funding": "The grants that fuel the science.",
+};
+
+function Preview({ href }: { href: string }) {
+  if (href === "/") return <GooDroplets className="h-full w-full" />;
+  if (href === "/meet-ananya-mishra")
+    return <Image src={piDetails.image} alt="" fill sizes="40vw" className="object-cover object-top" />;
+  if (href === "/team" || href === "/gallery")
+    return <Image src="/team/group.jpeg" alt="" fill sizes="40vw" className="object-cover" />;
+  const scheme: Record<string, string> = {
+    "/research": "scheme-1",
+    "/publications": "scheme-0",
+    "/news": "scheme-2",
+    "/opportunities": "scheme-3",
+    "/research/funding": "scheme-2",
+  };
+  return <ThemeArt schemeId={scheme[href] ?? "scheme-0"} className="h-full w-full" />;
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
+  const [hovered, setHovered] = useState<string | null>(null);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+  const dash = useTransform(progress, [0, 1], [175.9, 0]);
 
-  // Close the mobile menu whenever the route changes
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
-    setIsMobileMenuOpen(false);
+    setOpen(false);
   }
-
-  const isAdmin = pathname.startsWith("/admin");
-  const solid = scrolled || isAdmin;
-
-  const desktopLinks = navLinks.filter(
-    (item) => item.href !== "/" && item.href !== "/news" && item.href !== CTA_HREF,
-  );
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
-    if (href === "/meet-ananya-mishra")
-      return pathname === "/meet-ananya-mishra" || pathname === "/meet-pi";
-    if (href === "/opportunities")
-      return pathname === "/opportunities" || pathname === "/oppturnities";
+    if (href === "/meet-ananya-mishra") return pathname === "/meet-ananya-mishra" || pathname === "/meet-pi";
+    if (href === "/research") return pathname === "/research";
     return pathname === href || pathname.startsWith(`${href}/`);
   };
+  const current = allLinks.find((link) => isActive(link.href));
+  const previewHref = hovered ?? current?.href ?? "/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
+    if (!open) return;
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsMobileMenuOpen(false);
-    };
-    const onResize = () => {
-      if (window.innerWidth >= 1024) setIsMobileMenuOpen(false);
+      if (event.key === "Escape") setOpen(false);
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onEscape);
-    window.addEventListener("resize", onResize);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onEscape);
-      window.removeEventListener("resize", onResize);
     };
-  }, [isMobileMenuOpen]);
+  }, [open]);
 
   return (
     <>
-      <motion.div
+      {/* Corner: wordmark */}
+      <Link
+        href="/"
+        aria-label="BioSynMat home"
+        className="group fixed left-4 top-4 z-50 inline-flex items-center gap-3 sm:left-6 sm:top-6"
+      >
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_-10px_rgba(6,18,26,0.5)] ring-1 ring-black/5 transition duration-500 group-hover:rotate-[25deg] sm:h-14 sm:w-14">
+          <Image src="/logo.svg" alt="" width={44} height={44} className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
+        </span>
+      </Link>
+      <Link
+        href="/"
+        tabIndex={-1}
         aria-hidden="true"
-        className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-teal-400 via-cyan-300 to-orange-300"
-        style={{ scaleX: progress }}
-      />
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
-        <div
+        className="fixed left-[5.25rem] top-[2.15rem] z-50 hidden text-sm font-semibold tracking-[0.3em] text-white mix-blend-difference sm:block"
+      >
+        BIOSYNMAT
+      </Link>
+
+      {/* Corner: menu button with scroll-progress membrane */}
+      <div className="fixed right-4 top-4 z-[75] flex items-center gap-4 sm:right-6 sm:top-6">
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={open}
+          aria-controls="site-menu"
+          data-cursor={open ? "Close" : "Menu"}
           className={cn(
-            "mx-auto flex w-full max-w-7xl items-center gap-4 rounded-full border px-3 py-2 transition-all duration-500 sm:px-4",
-            solid
-              ? "border-slate-200/70 bg-white/75 text-ink shadow-[0_12px_40px_-12px_rgba(6,18,26,0.25)] backdrop-blur-xl"
-              : "border-white/10 bg-white/[0.04] text-white backdrop-blur-md",
+            "group relative inline-flex h-14 w-14 items-center justify-center rounded-full shadow-[0_10px_30px_-10px_rgba(6,18,26,0.6)] transition-colors duration-500 sm:h-16 sm:w-16",
+            open ? "bg-teal-300 text-ink" : "bg-ink text-white",
           )}
         >
-          <Link href="/" className="group inline-flex shrink-0 items-center gap-3" aria-label="BioSynMat home">
-            <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5">
-              <Image src="/logo.svg" alt="" width={40} height={40} className="h-8 w-8 object-contain transition duration-500 group-hover:rotate-[20deg]" />
-            </span>
-            <span className="text-sm font-semibold tracking-[0.28em]">BIOSYNMAT</span>
-          </Link>
+          <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="2" />
+            <motion.circle
+              cx="32"
+              cy="32"
+              r="28"
+              fill="none"
+              stroke="#5eead4"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="175.9"
+              style={{ strokeDashoffset: dash }}
+            />
+          </svg>
+          <span className="relative block h-3 w-5">
+            <span
+              className={cn(
+                "absolute left-0 h-0.5 w-5 rounded-full bg-current transition-all duration-500",
+                open ? "top-1.5 rotate-45" : "top-0 group-hover:w-3",
+              )}
+            />
+            <span
+              className={cn(
+                "absolute left-0 h-0.5 w-5 rounded-full bg-current transition-all duration-500",
+                open ? "top-1.5 -rotate-45" : "top-3",
+              )}
+            />
+          </span>
+        </button>
+      </div>
 
-          <nav aria-label="Primary" className="ml-auto hidden lg:block">
-            <ul className="flex items-center gap-1">
-              {desktopLinks.map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "relative inline-flex items-center rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                        active
-                          ? solid
-                            ? "text-white"
-                            : "text-ink"
-                          : solid
-                            ? "text-slate-600 hover:text-ink"
-                            : "text-white/75 hover:text-white",
-                      )}
-                    >
-                      {active ? (
-                        <motion.span
-                          layoutId="nav-active-pill"
-                          className={cn("absolute inset-0 rounded-full", solid ? "bg-ink" : "bg-white")}
-                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        />
-                      ) : null}
-                      <span className="relative z-10">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none fixed right-[6.25rem] top-[2.6rem] z-[75] hidden text-xs font-semibold uppercase tracking-[0.3em] text-white mix-blend-difference sm:block"
+      >
+        {open ? "Close" : "Menu"}
+      </span>
 
-          <Link
-            href={CTA_HREF}
-            className={cn(
-              "group ml-auto hidden items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition lg:ml-2 lg:inline-flex",
-              "bg-gradient-to-r from-teal-400 to-cyan-300 text-ink hover:shadow-[0_0_30px_rgba(94,234,212,0.55)]",
-            )}
-          >
-            Join the lab
-            <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-menu"
-            className={cn(
-              "ml-auto inline-flex h-10 w-10 items-center justify-center rounded-full transition lg:hidden",
-              solid ? "bg-ink text-white" : "bg-white text-ink",
-            )}
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-        </div>
-      </header>
+      {/* Left rail: where you are */}
+      <div className="pointer-events-none fixed bottom-8 left-6 z-40 hidden origin-bottom-left -rotate-90 translate-x-4 items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-white mix-blend-difference lg:flex">
+        <span className="h-px w-10 bg-current" />
+        {current?.label ?? "BioSynMat"}
+      </div>
 
       <AnimatePresence>
-        {isMobileMenuOpen ? (
+        {open ? (
           <motion.div
-            id="mobile-menu"
+            id="site-menu"
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
-            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-ink text-white"
-            initial={{ clipPath: "circle(0% at calc(100% - 44px) 36px)" }}
-            animate={{ clipPath: "circle(150% at calc(100% - 44px) 36px)" }}
-            exit={{ clipPath: "circle(0% at calc(100% - 44px) 36px)" }}
-            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+            className="grain fixed inset-0 z-[70] overflow-y-auto bg-ink text-white"
+            initial={{ clipPath: "circle(0% at calc(100% - 56px) 56px)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 56px) 56px)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 56px) 56px)" }}
+            transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
           >
-            <div className="grid-lines absolute inset-0 opacity-50" />
-            <div className="absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-teal-500/30 blur-[100px]" />
-            <div className="relative flex items-center justify-between px-6 pt-6">
-              <span className="text-sm font-semibold tracking-[0.28em]">BIOSYNMAT</span>
-              <button
-                type="button"
-                onClick={() => setIsMobileMenuOpen(false)}
-                aria-label="Close navigation menu"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav aria-label="Mobile Primary" className="relative flex-1 px-6 py-10">
-              <ul className="space-y-1">
-                {navLinks.map((item, index) => (
-                  <motion.li
-                    key={item.href}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.15 + index * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={cn(
-                        "font-display flex items-baseline gap-4 py-1.5 text-4xl sm:text-5xl",
-                        isActive(item.href) ? "text-gradient italic" : "text-white/85",
-                      )}
+            <div className="grid-lines absolute inset-0 opacity-40" />
+            <div className="relative grid min-h-full lg:grid-cols-[1.1fr_0.9fr]">
+              <nav aria-label="Primary" className="flex flex-col justify-center px-6 pb-28 pt-28 sm:px-12 lg:pl-24">
+                <ul onMouseLeave={() => setHovered(null)}>
+                  {allLinks.map((item, index) => {
+                    const active = isActive(item.href);
+                    const dim = hovered !== null && hovered !== item.href;
+                    return (
+                      <motion.li
+                        key={item.href}
+                        initial={{ opacity: 0, y: 40 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.25 + index * 0.05, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                      >
+                        <Link
+                          href={item.href}
+                          onMouseEnter={() => setHovered(item.href)}
+                          onFocus={() => setHovered(item.href)}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "group flex items-baseline gap-5 py-1 transition-all duration-500",
+                            dim ? "opacity-30" : "opacity-100",
+                          )}
+                        >
+                          <span className="w-8 shrink-0 font-sans text-xs tabular-nums text-white/40">
+                            0{index + 1}
+                          </span>
+                          <span
+                            className={cn(
+                              "font-display text-[2.6rem] leading-[1.05] transition-transform duration-500 group-hover:translate-x-4 sm:text-6xl lg:text-[4.6vw]",
+                              active ? "text-gradient italic" : "",
+                            )}
+                          >
+                            {item.label}
+                          </span>
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              <div className="relative hidden flex-col justify-between border-l border-white/10 p-12 pt-28 lg:flex">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] bg-ink-2">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={previewHref}
+                      className="absolute inset-0"
+                      initial={{ opacity: 0, scale: 1.08, filter: "blur(10px)" }}
+                      animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, scale: 0.96, filter: "blur(10px)" }}
+                      transition={{ duration: 0.45 }}
                     >
-                      <span className="font-sans text-xs tabular-nums text-white/40">0{index + 1}</span>
-                      {item.label}
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
-            </nav>
-            <p className="relative px-6 pb-8 text-sm text-white/50">
-              Nature as the blueprint, science as the tool.
-            </p>
+                      <Preview href={previewHref} />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+                <p className="font-display mt-6 text-3xl italic text-white/80">{blurbs[previewHref]}</p>
+                <div className="mt-10 grid grid-cols-2 gap-6 text-sm text-slate-400">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.25em] text-white/40">Write to us</p>
+                    <a href="mailto:ananyam@srmist.edu.in" className="mt-2 flex items-center gap-2 text-white hover:text-glow">
+                      <Mail className="h-4 w-4" /> ananyam@srmist.edu.in
+                    </a>
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.25em] text-white/40">Find us</p>
+                    <p className="mt-2">Dept. of Chemistry, SRMIST, Kattankulathur</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <Link
+              href="/opportunities"
+              onClick={() => setOpen(false)}
+              className="group fixed bottom-6 left-6 inline-flex items-center gap-2 rounded-full bg-teal-300 px-6 py-3 text-sm font-semibold text-ink transition hover:bg-white sm:left-12 lg:left-24"
+            >
+              Join the lab
+              <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
           </motion.div>
         ) : null}
       </AnimatePresence>

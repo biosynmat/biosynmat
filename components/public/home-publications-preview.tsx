@@ -1,88 +1,63 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { readPublications } from "@/lib/firebase/public-read";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { EmptyState } from "@/components/ui/empty-state";
+import { HoverImage } from "@/components/fx/hover-image";
 import { queryKeys } from "@/lib/query-keys";
 
 type HomePublicationsPreviewProps = {
   limitCount?: number;
 };
 
-export function HomePublicationsPreview({ limitCount = 3 }: HomePublicationsPreviewProps) {
+/** Publications as an editorial index: year, title, venue; hover lights the row and floats the cover. */
+export function HomePublicationsPreview({ limitCount = 6 }: HomePublicationsPreviewProps) {
+  const [hovered, setHovered] = useState<string | null>(null);
   const { data: items = [], isLoading } = useQuery({
     queryKey: queryKeys.publications,
     queryFn: readPublications,
   });
 
-  const visibleItems = useMemo(() => {
-    if (items.length === 0) {
-      return [];
-    }
-
-    return items;
-  }, [items]);
-
-  const marqueeItems = useMemo(() => [...visibleItems, ...visibleItems], [visibleItems]);
-
-  const durationSeconds = Math.max(visibleItems.length * 4, limitCount * 4, 14);
-
   if (isLoading) {
     return <LoadingIndicator label="Loading publications..." />;
   }
 
-  if (visibleItems.length === 0) {
+  if (items.length === 0) {
     return <EmptyState message="Stay tuned..." />;
   }
 
   return (
-    <div className="overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-      <div
-        className="marquee-track flex w-max gap-4"
-        style={{ ["--marquee-duration" as string]: `${durationSeconds}s` }}
-      >
-        {marqueeItems.map((item, index) => (
-          <article
-            key={`${item.id}-${index}`}
-            className="flex w-[290px] shrink-0 flex-col rounded-[1.75rem] border border-slate-200 bg-paper p-6 transition duration-300 hover:-translate-y-1 hover:border-teal-400 hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(15,118,110,0.45)] sm:w-[340px] lg:w-[380px]"
+    <div className="border-t border-ink/15" onMouseLeave={() => setHovered(null)}>
+      <HoverImage src={hovered} alt="" />
+      {items.slice(0, limitCount).map((item) => {
+        const Row = item.url ? "a" : "div";
+        return (
+          <Row
+            key={item.id}
+            {...(item.url ? { href: item.url, target: "_blank", rel: "noopener noreferrer", "data-cursor": "Read" } : {})}
+            onMouseEnter={() => setHovered(item.coverImage || null)}
+            className="group relative isolate grid grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-1 overflow-hidden border-b border-ink/15 py-7 sm:gap-x-10 lg:grid-cols-[6rem_1.4fr_1fr_auto]"
           >
-            <div className={`mb-3 h-2 rounded-full bg-gradient-to-r ${item.coverTone}`} aria-hidden />
-            <h3 className="font-display text-2xl leading-tight text-ink">{item.title}</h3>
-            <p className="mt-2 text-sm text-slate-700">{item.authors}</p>
-            <p className="mb-5 mt-1 text-sm text-slate-500">{item.venue ? `${item.venue} - ${item.year}` : String(item.year)}</p>
+            <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-ink transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
+            <span className="font-display text-2xl text-teal-700 transition-colors group-hover:text-glow">{item.year}</span>
+            <span className="font-display text-2xl leading-tight text-ink transition-all duration-500 group-hover:translate-x-3 group-hover:text-white sm:text-3xl">
+              {item.title}
+            </span>
+            <span className="col-span-3 col-start-1 line-clamp-2 text-sm text-slate-500 transition-colors group-hover:text-slate-300 lg:col-span-1 lg:col-start-3">
+              {item.venue ? `${item.venue} · ` : ""}
+              {item.authors}
+            </span>
             {item.url ? (
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-auto inline-flex w-fit items-center rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
-              >
-                Read Publication
-              </a>
+              <span className="col-start-3 row-start-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 text-ink transition duration-500 group-hover:rotate-45 group-hover:border-teal-300 group-hover:bg-teal-300 lg:col-start-4">
+                <ArrowUpRight className="h-5 w-5" />
+              </span>
             ) : null}
-          </article>
-        ))}
-      </div>
-      <style jsx>{`
-        .marquee-track {
-          animation: marquee-left var(--marquee-duration) linear infinite;
-        }
-
-        .marquee-track:hover {
-          animation-play-state: paused;
-        }
-
-        @keyframes marquee-left {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
-        }
-      `}</style>
+          </Row>
+        );
+      })}
     </div>
   );
 }

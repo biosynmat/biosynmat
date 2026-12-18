@@ -123,7 +123,7 @@ export default function HomePage() {
           />
         </Container>
         <div className="mt-14">
-          <HomePublicationsPreview limitCount={3} />
+          <HomePublicationsPreview limitCount={6} />
         </div>
       </section>
 

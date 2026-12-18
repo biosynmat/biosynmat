@@ -38,19 +38,19 @@ export default function TeamPage() {
       <section className="bg-paper py-20 sm:py-24">
         <Container>
           <Reveal>
-            <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 sm:p-10 md:grid-cols-[280px_1fr]">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
+            <div className="grid items-center gap-10 md:grid-cols-[minmax(0,26rem)_1fr] md:gap-16">
+              <div className="relative aspect-square overflow-hidden rounded-full ring-8 ring-white shadow-[0_40px_80px_-30px_rgba(6,18,26,0.5)]">
                 <Image
                   src={piDetails.image}
                   alt={`Portrait of ${piDetails.name}`}
                   fill
-                  sizes="280px"
+                  sizes="26rem"
                   className="object-cover"
                 />
               </div>
               <div>
                 <p className="eyebrow text-teal-700">Principal Investigator</p>
-                <h2 className="font-display mt-4 text-5xl leading-none text-ink sm:text-6xl">{piDetails.name}</h2>
+                <h2 className="font-display mt-4 text-6xl leading-[0.95] text-ink sm:text-8xl">{piDetails.name}</h2>
                 <p className="mt-4 text-lg text-slate-600">{piDetails.title}</p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <SocialLinks
