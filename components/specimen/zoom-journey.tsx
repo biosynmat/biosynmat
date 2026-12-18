@@ -88,7 +88,66 @@ export function ZoomJourney() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const cells = buildTissue();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Quality steps down automatically on slower machines (see the loop below).
+    const dprSteps = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.8, 0.65].filter((v, i, a) => a.indexOf(v) === i && v <= a[0]);
+    let dprIndex = 0;
+    let dpr = dprSteps[0];
+    // Pre-rendered sprites: one bitmap per protocell and one per cargo droplet, so the
+    // tissue (hundreds of cells) costs one drawImage per item instead of gradients + paths.
+    const cellSprite = document.createElement("canvas");
+    const cellCtx = cellSprite.getContext("2d")!;
+    let cellSpriteR = 0;
+    const buildCell = (r: number) => {
+      const pad = r * 1.15;
+      const size = Math.ceil(pad * 2 * dpr);
+      cellSprite.width = cellSprite.height = size;
+      cellCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cellCtx.globalCompositeOperation = "lighter";
+      drawGlow(cellCtx, pad, pad, r * 1.1, GFP, 0.15 * 1.4);
+      cellCtx.strokeStyle = rgba(GFP, 1);
+      cellCtx.lineWidth = Math.max(1, Math.min(3, r * 0.03));
+      cellCtx.beginPath();
+      cellCtx.arc(pad, pad, r * 0.95, 0, Math.PI * 2);
+      cellCtx.stroke();
+      cellSpriteR = r;
+    };
+    // At the opening magnification the tissue only drifts, so its rings are cached into one
+    // layer and moved as a whole; only the brightening wave is drawn on top each frame.
+    const tissueLayer = document.createElement("canvas");
+    const layerCtx = tissueLayer.getContext("2d")!;
+    const LM = 24;
+    let layerKey = "";
+    const BASE_B = 0.3;
+    const buildLayer = () => {
+      tissueLayer.width = Math.round((w + LM * 2) * dpr);
+      tissueLayer.height = Math.round((h + LM * 2) * dpr);
+      layerCtx.setTransform(1, 0, 0, 1, 0, 0);
+      layerCtx.globalCompositeOperation = "lighter";
+      const r = RC;
+      if (Math.abs(r - cellSpriteR) > cellSpriteR * 0.015) buildCell(r);
+      const pad = r * 1.15;
+      layerCtx.globalAlpha = 0.25 + BASE_B * 0.55;
+      for (const c of cells) {
+        if (c.id === -1) continue;
+        const x = w / 2 + c.x + LM;
+        const y = h / 2 + c.y + LM;
+        if (x < -pad || y < -pad || x > w + LM * 2 + pad || y > h + LM * 2 + pad) continue;
+        layerCtx.drawImage(cellSprite, (x - pad) * dpr, (y - pad) * dpr, pad * 2 * dpr, pad * 2 * dpr);
+      }
+      layerCtx.globalAlpha = 1;
+      layerKey = `${w}x${h}@${dpr}`;
+    };
+    const cargoSprite = document.createElement("canvas");
+    {
+      cargoSprite.width = cargoSprite.height = 104;
+      const g = cargoSprite.getContext("2d")!;
+      g.globalCompositeOperation = "lighter";
+      drawGlow(g, 52, 52, 52, RFP, 0.45 / 0.9);
+      g.fillStyle = rgba(RFP, 1);
+      g.beginPath();
+      g.arc(52, 52, 20, 0, Math.PI * 2);
+      g.fill();
+    }
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pointer = { x: -1e4, y: -1e4 };
     let w = 0;
@@ -105,6 +164,8 @@ export function ZoomJourney() {
       h = r.height;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+      cellSpriteR = 0;
+      layerKey = "";
       vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
       vignette.addColorStop(0, "rgba(5,6,7,0)");
       vignette.addColorStop(1, "rgba(5,6,7,0.85)");
@@ -152,6 +213,11 @@ export function ZoomJourney() {
       const beadMix = smooth(2.2, 7, z);
 
       // ---- cells of the tissue
+      const useLayer = z === 1 && rot === 0;
+      if (useLayer) {
+        if (layerKey !== `${w}x${h}@${dpr}`) buildLayer();
+        ctx.drawImage(tissueLayer, -LM - camX, -LM - camY, w + LM * 2, h + LM * 2);
+      }
       for (const c of cells) {
         const [x, y] = sx(c.x, c.y);
         const r = RC * z;
@@ -161,9 +227,18 @@ export function ZoomJourney() {
         const wave = Math.pow(0.5 + 0.5 * Math.sin(t * 1.8 - d / 70), 10);
         const near = Math.max(0, 1 - Math.hypot(x - pointer.x, y - pointer.y) / Math.max(120, r * 2.5));
         const b = 0.3 + wave * 0.5 + near * 0.5 + (isTarget ? 0.25 : 0);
-        if (r < 900) glow(x, y, r * 1.1, GFP, (0.05 + b * 0.1) * (isTarget ? 1 - beadMix * 0.6 : 1));
+        if (!isTarget && r < 160) {
+          if (Math.abs(r - cellSpriteR) > cellSpriteR * 0.015) buildCell(r);
+          const pad = r * 1.15;
+          const a = useLayer ? (b - BASE_B) * 0.55 : Math.min(1, 0.25 + b * 0.55);
+          if (a > 0.015) {
+            ctx.globalAlpha = Math.min(1, a);
+            ctx.drawImage(cellSprite, x - pad, y - pad, pad * 2, pad * 2);
+            ctx.globalAlpha = 1;
+          }
+        } else if (r < 900) glow(x, y, r * 1.1, GFP, (0.05 + b * 0.1) * (isTarget ? 1 - beadMix * 0.6 : 1));
         const ringAlpha = (0.25 + b * 0.55) * (isTarget ? 1 - beadMix : 1);
-        if (ringAlpha > 0.01 && r < 4000) {
+        if (ringAlpha > 0.01 && r < 4000 && (isTarget || r >= 160)) {
           ctx.strokeStyle = rgba(GFP, ringAlpha);
           ctx.lineWidth = Math.max(1, Math.min(3, r * 0.03));
           ctx.beginPath();
@@ -179,8 +254,15 @@ export function ZoomJourney() {
           const [cx, cy] = sx(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr);
           const cr = RC * (0.06 + rand(seed + 3) * 0.08) * z;
           if (!visible(cx, cy, cr * 3)) continue;
-          if (cr > 2.5) glow(cx, cy, cr * 2.6, RFP, 0.25 + b * 0.2);
-          dot(cx, cy, cr, RFP, 0.55 + b * 0.35);
+          if (cr < 40) {
+            const sr = cr * 2.6;
+            ctx.globalAlpha = Math.min(1, 0.55 + b * 0.35);
+            ctx.drawImage(cargoSprite, cx - sr, cy - sr, sr * 2, sr * 2);
+            ctx.globalAlpha = 1;
+          } else {
+            glow(cx, cy, cr * 2.6, RFP, 0.25 + b * 0.2);
+            dot(cx, cy, cr, RFP, 0.55 + b * 0.35);
+          }
         }
         if (!isTarget && wave > 0.65 && r > 3) dot(x, y, r * 0.08, AMBER, wave * 0.7);
       }
@@ -291,9 +373,37 @@ export function ZoomJourney() {
       }
     };
 
+    let lastDraw = 0;
+    let slow = 0;
+    let fast = 0;
+    let wasSettling = false;
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      if (inView && !document.hidden) draw(now);
+      if (!inView || document.hidden) return;
+      // While the page is still, the tissue only drifts slowly: 30 fps is plenty.
+      const settling = Math.abs(scrollYProgress.get() - p) > 0.0004;
+      if (!settling && now - lastDraw < 31) return;
+      const gap = wasSettling && settling ? now - lastDraw : 0;
+      wasSettling = settling;
+      lastDraw = now;
+      const t0 = performance.now();
+      draw(now);
+      const cost = performance.now() - t0;
+      // Adaptive quality: if frames run long, render fewer pixels (the glow hides it).
+      if ((cost > 12 || (gap > 24 && gap < 200)) && dprIndex < dprSteps.length - 1) {
+        if (++slow > 20) {
+          slow = 0;
+          dpr = dprSteps[++dprIndex];
+          resize();
+        }
+      } else {
+        slow = Math.max(0, slow - 1);
+        if (cost < 4 && dprIndex > 0 && ++fast > 240) {
+          fast = 0;
+          dpr = dprSteps[--dprIndex];
+          resize();
+        }
+      }
     };
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
