@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { drawGlow } from "@/components/specimen/glow";
+import { isScrolling } from "@/lib/scroll-activity";
 
 import type { MicrographVariant } from "@/lib/specimens";
 export type { MicrographVariant };
@@ -281,7 +282,8 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Soft, glowing scenes don't need full resolution: big canvases render at fewer pixels.
+    let dpr = 1;
     const pointer: Pointer = { x: 0, y: 0, active: false };
     let w = 0;
     let h = 0;
@@ -294,6 +296,7 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
       const rect = canvas.getBoundingClientRect();
       w = Math.max(1, rect.width);
       h = Math.max(1, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 1) * (w * h > 360_000 ? 0.75 : w * h > 160_000 ? 0.9 : 1);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
     };
@@ -316,7 +319,9 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     let lastDraw = 0;
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      if (!visible || document.hidden || now - lastDraw < 24) return;
+      if (!visible || document.hidden) return;
+      // ~30 fps at rest, ~12 fps while the page is scrolling (the scroll itself stays smooth)
+      if (now - lastDraw < (isScrolling(now) ? 80 : 32)) return;
       lastDraw = now;
       draw(now);
     };

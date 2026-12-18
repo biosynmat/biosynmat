@@ -77,7 +77,7 @@ export function GalleryFeed({ items }: GalleryFeedProps) {
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-0 transition duration-500 group-hover:opacity-100">
               <path d="M4 14V4h10M86 4h10v10M96 86v10H86M14 96H4V86" fill="none" stroke="#7cffb2" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
             </svg>
-            <span className="hud absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-void/60 px-2.5 py-1 text-bone backdrop-blur">
+            <span className="hud absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-void/80 px-2.5 py-1 text-bone">
               <Images className="h-3 w-3" />
               {String(index + 1).padStart(2, "0")} · {item.images.length}
             </span>

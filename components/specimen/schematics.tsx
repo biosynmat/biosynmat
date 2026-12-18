@@ -12,24 +12,49 @@ const DAPI = "#7b8cff";
 const AMBER = "#ffb86b";
 const BONE = "#ecebe6";
 
-function Frame({ children, label, caption, id }: { children: ReactNode; label: string; caption: string; id: string }) {
+const TICKS = Array.from({ length: 72 }, (_, i) => {
+  const a = (i / 72) * Math.PI * 2;
+  const r2 = i % 6 === 0 ? 100 : 98.3;
+  return { x1: 100 + Math.cos(a) * 96.5, y1: 100 + Math.sin(a) * 96.5, x2: 100 + Math.cos(a) * r2, y2: 100 + Math.sin(a) * r2 };
+});
+
+/** A round field of view, like an eyepiece, with the diagram centred inside it. */
+function Frame({ children, label, id, box }: { children: ReactNode; label: string; caption?: string; id: string; box: [number, number, number, number] }) {
+  // Square view centred on the drawing, sized so the drawing fills the round field.
+  const [bx, by, bw, bh] = box;
+  const side = Math.hypot(bw, bh) * 1.06;
+  const vx = bx + bw / 2 - side / 2;
+  const vy = by + bh / 2 - side / 2;
   return (
-    <figure className="overflow-hidden rounded-md bg-void ring-1 ring-white/10">
-      <svg viewBox="0 0 640 300" role="img" aria-label={label} className="block h-auto w-full">
-        <defs>
-          <pattern id={`${id}-grid`} width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M20 0H0V20" fill="none" stroke={BONE} strokeOpacity="0.05" />
-          </pattern>
-          <marker id={`${id}-head`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0 0L10 5L0 10z" fill={BONE} />
-          </marker>
-        </defs>
-        <rect width="640" height="300" fill={`url(#${id}-grid)`} />
-        {children}
-      </svg>
-      <figcaption className="hud flex justify-between border-t border-white/10 px-4 py-3 text-white/55">
-        <span>{label}</span>
-      </figcaption>
+    <figure className="mx-auto w-full max-w-[30rem]">
+      <div className="relative aspect-square">
+        <div className="absolute inset-0 overflow-hidden rounded-full bg-void">
+          <svg viewBox={`${vx} ${vy} ${side} ${side}`} role="img" aria-label={label} className="block h-full w-full">
+            <defs>
+              <pattern id={`${id}-grid`} width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0H0V20" fill="none" stroke={BONE} strokeOpacity="0.05" />
+              </pattern>
+              <radialGradient id={`${id}-vig`}>
+                <stop offset="0.78" stopColor="#050607" stopOpacity="0" />
+                <stop offset="1" stopColor="#050607" stopOpacity="0.6" />
+              </radialGradient>
+              <marker id={`${id}-head`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0L10 5L0 10z" fill={BONE} />
+              </marker>
+            </defs>
+            <rect x={vx} y={vy} width={side} height={side} fill={`url(#${id}-grid)`} />
+            {children}
+            <rect x={vx} y={vy} width={side} height={side} fill={`url(#${id}-vig)`} />
+          </svg>
+        </div>
+        <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute -inset-[4%] h-[108%] w-[108%]">
+          <circle cx="100" cy="100" r="96.5" fill="none" stroke="currentColor" strokeWidth="0.35" />
+          {TICKS.map((t, i) => (
+            <line key={i} {...t} stroke="currentColor" strokeWidth="0.35" />
+          ))}
+        </svg>
+      </div>
+      <figcaption className="hud mx-auto mt-10 max-w-xs text-center">{label}</figcaption>
     </figure>
   );
 }
@@ -99,7 +124,7 @@ function Architectures() {
     return [320 + Math.cos(a) * 58, 150 + Math.sin(a) * 58];
   });
   return (
-    <Frame id="s1" label="Building blocks · Protocell · Supramolecular self-assembled system" caption="Scheme 1">
+    <Frame id="s1" box={[44, 74, 586, 196]} label="Building blocks · Protocell · Supramolecular self-assembled system" caption="Scheme 1">
       {blocks.map(([x, y], i) => (
         <g key={i}>
           <circle cx={x} cy={y} r="5" fill={DAPI} opacity="0.9">
@@ -156,7 +181,7 @@ function CrossCommunication() {
   const top = "M235 110 C 280 40, 360 40, 405 110";
   const bottom = "M405 190 C 360 260, 280 260, 235 190";
   return (
-    <Frame id="s2a" label="Cross communication · Protocell A ⇄ Protocell B" caption="Scheme 2a">
+    <Frame id="s2a" box={[-10, -10, 551, 263]} label="Cross communication · Protocell A ⇄ Protocell B" caption="Scheme 2a">
       <Membrane cx={170} cy={150} r={70} color={GFP} />
       <Membrane cx={470} cy={150} r={70} color={DAPI} />
       {[[150, 130], [185, 125], [165, 165], [195, 170], [140, 175]].map(([x, y], i) => (
@@ -181,7 +206,7 @@ function CrossCommunication() {
 function Cascade() {
   const chain = "M60 70 L150 90 C 250 110, 340 70, 420 120 C 480 160, 420 220, 300 225 L 180 230";
   return (
-    <Frame id="s2b" label="Inter-protocellular communication · Input → A → B → C → Output" caption="Scheme 2b">
+    <Frame id="s2b" box={[29, 38, 456, 245]} label="Inter-protocellular communication · Input → A → B → C → Output" caption="Scheme 2b">
       <rect x="40" y="58" width="18" height="18" fill="none" stroke={BONE} strokeWidth="1.5" />
       <Label x={49} y={48}>INPUT</Label>
       <Membrane cx={190} cy={95} r={42} color={GFP} />
@@ -238,7 +263,7 @@ function Interconnected() {
     [300, 217], [366, 217],
   ];
   return (
-    <Frame id="s3" label="Interconnected protocells · Individual protocells → prototissue" caption="Scheme 3">
+    <Frame id="s3" box={[15, 25, 618, 263]} label="Interconnected protocells · Individual protocells → prototissue" caption="Scheme 3">
       {loose.map(([x, y, rot], i) => (
         <g key={i} transform={`rotate(${rot} ${x} ${y})`}>
           <animateTransform attributeName="transform" type="translate" values="0 0; 4 -3; -3 4; 0 0" dur={`${3 + i * 0.5}s`} repeatCount="indefinite" additive="sum" />
@@ -296,7 +321,7 @@ function Biohybrid() {
   const top = "M245 100 C 300 40, 360 40, 400 85";
   const bottom = "M395 215 C 350 265, 290 260, 245 205";
   return (
-    <Frame id="s4" label="Bio-hybrid constructs · Protocell ⇄ Natural cell" caption="Scheme 4">
+    <Frame id="s4" box={[-10, -10, 575, 272]} label="Bio-hybrid constructs · Protocell ⇄ Natural cell" caption="Scheme 4">
       <Membrane cx={170} cy={150} r={70} color={GFP} />
       {[[150, 120], [185, 118], [140, 155], [175, 150], [205, 160], [160, 185], [190, 188]].map(([x, y], i) => (
         <Cargo key={i} x={x} y={y} color={GFP} rot={i * 45} i={i} />
@@ -339,5 +364,6 @@ const schematics: Record<string, () => ReactNode[]> = {
 export function Schematics({ schemeId, className }: { schemeId: string; className?: string }) {
   const render = schematics[schemeId];
   if (!render) return null;
-  return <div className={cn("space-y-4", className)}>{render()}</div>;
+  const frames = render();
+  return <div className={cn("grid gap-16", className)}>{frames}</div>;
 }

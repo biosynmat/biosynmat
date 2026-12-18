@@ -89,7 +89,7 @@ export function ZoomJourney() {
     if (!ctx) return;
     const cells = buildTissue();
     // Quality steps down automatically on slower machines (see the loop below).
-    const dprSteps = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.85, 0.7, 0.6].filter((v, i, a) => a.indexOf(v) === i && v <= a[0]);
+    const dprSteps = [Math.min(window.devicePixelRatio || 1, 1) * 0.9, 0.75, 0.62].filter((v, i, a) => a.indexOf(v) === i && v <= a[0]);
     let dprIndex = 0;
     let dpr = dprSteps[0];
     // Pre-rendered sprites: one bitmap per protocell and one per cargo droplet, so the

@@ -95,7 +95,7 @@ export default function ResearchPage() {
                   <p className={`mt-8 max-w-xl text-lg leading-relaxed ${bright ? "text-void/70" : "text-white/65"}`}>{scheme.summary}</p>
                 </Focus>
                 <Focus className="mt-14">
-                  <Schematics schemeId={scheme.id} />
+                  <Schematics schemeId={scheme.id} className={bright ? "text-void/55" : "text-white/55"} />
                 </Focus>
               </div>
             </Container>

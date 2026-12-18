@@ -247,16 +247,8 @@ a {
 .glow-gfp { text-shadow: 0 0 24px rgba(124, 255, 178, 0.55); }
 .glow-rfp { text-shadow: 0 0 24px rgba(255, 79, 139, 0.55); }
 
-/* Film grain over dark fields */
+/* Film grain was removed: an SVG noise filter over tall sections cost frames while scrolling. */
 .grain { position: relative; }
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-}
 
 /* Hairline measuring grid used on bright-field sections */
 .graticule {
