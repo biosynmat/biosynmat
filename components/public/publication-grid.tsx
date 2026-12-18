@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { FollowLens } from "@/components/specimen/follow-lens";
 import {
   Dialog,
   DialogClose,
@@ -28,19 +27,15 @@ export function PublicationGrid({ items, tone = "bright" }: PublicationGridProps
     [items, selectedId],
   );
 
-  const [hovered, setHovered] = useState<string | null>(null);
-
   return (
     <>
-      <FollowLens src={hovered} label="Cover" />
-      <ol className={dark ? "border-t border-white/15" : "border-t border-void/15"} onMouseLeave={() => setHovered(null)}>
+      <ol className={dark ? "border-t border-white/15" : "border-t border-void/15"}>
         {items.map((item, index) => (
           <li key={item.id}>
             <button
               type="button"
               data-cursor="Open"
               onClick={() => setSelectedId(item.id)}
-              onMouseEnter={() => setHovered(item.coverImage || null)}
               className={`group grid w-full grid-cols-[3rem_1fr] items-baseline gap-x-4 gap-y-2 border-b py-7 text-left transition-colors duration-500 sm:grid-cols-[4.5rem_1fr_auto] sm:gap-x-8 ${dark ? "border-white/15 hover:bg-white/[0.03]" : "border-void/15 hover:bg-void/[0.04]"}`}
             >
               <span className={`hud ${dark ? "text-gfp" : "text-void/45"}`}>[{String(index + 1).padStart(2, "0")}]</span>

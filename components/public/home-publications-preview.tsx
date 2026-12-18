@@ -1,12 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { readPublications } from "@/lib/firebase/public-read";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FollowLens } from "@/components/specimen/follow-lens";
 import { queryKeys } from "@/lib/query-keys";
 
 type HomePublicationsPreviewProps = {
@@ -15,7 +13,6 @@ type HomePublicationsPreviewProps = {
 
 /** Publications as an editorial index: year, title, venue; hover lights the row and floats the cover. */
 export function HomePublicationsPreview({ limitCount = 6 }: HomePublicationsPreviewProps) {
-  const [hovered, setHovered] = useState<string | null>(null);
   const { data: items = [], isLoading } = useQuery({
     queryKey: queryKeys.publications,
     queryFn: readPublications,
@@ -30,15 +27,13 @@ export function HomePublicationsPreview({ limitCount = 6 }: HomePublicationsPrev
   }
 
   return (
-    <ol className="border-t border-void/15" onMouseLeave={() => setHovered(null)}>
-      <FollowLens src={hovered} label="Cover" />
+    <ol className="border-t border-void/15">
       {items.slice(0, limitCount).map((item, index) => {
         const Row = item.url ? "a" : "div";
         return (
           <li key={item.id}>
             <Row
               {...(item.url ? { href: item.url, target: "_blank", rel: "noopener noreferrer", "data-cursor": "Read paper" } : {})}
-              onMouseEnter={() => setHovered(item.coverImage || null)}
               className="group grid grid-cols-[3rem_1fr] items-baseline gap-x-4 gap-y-2 border-b border-void/15 py-7 transition-colors duration-500 hover:bg-void/[0.04] sm:grid-cols-[4.5rem_1fr_auto] sm:gap-x-8"
             >
               <span className="hud text-void/45">[{String(index + 1).padStart(2, "0")}]</span>
