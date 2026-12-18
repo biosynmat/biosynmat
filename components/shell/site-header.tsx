@@ -41,7 +41,7 @@ function SlideBox({ onClose, pathname }: { onClose: () => void; pathname: string
             Currently viewing
             <br />
             <span className="text-gfp">
-              {current.code} · {current.label}
+              {current.label}
             </span>
           </p>
         </div>
@@ -72,7 +72,6 @@ function SlideBox({ onClose, pathname }: { onClose: () => void; pathname: string
                   )}
                 >
                   <span className="frosted-label flex w-[42%] shrink-0 items-center gap-4 px-4 text-void sm:w-[30%] sm:px-5">
-                    <span className="hud text-void/55">{s.code}</span>
                     <span className="display truncate text-2xl sm:text-[2.1rem]">{s.label}</span>
                   </span>
                   <span className="relative flex flex-1 items-center justify-between gap-4 px-5">
@@ -89,7 +88,7 @@ function SlideBox({ onClose, pathname }: { onClose: () => void; pathname: string
                           <span className="blink h-1.5 w-1.5 rounded-full bg-rfp" /> Under objective
                         </>
                       ) : (
-                        <>Stain: {s.stain}</>
+                        null
                       )}
                     </span>
                   </span>

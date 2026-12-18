@@ -97,7 +97,7 @@ export default function MeetPiPage() {
           <div>
             <Focus>
               <Tag color="#ff4f8b" className="text-white/70">
-                Specimen BSM-02 · Principal investigator
+                Principal investigator
               </Tag>
             </Focus>
             <Focus delay={0.1}>
@@ -140,7 +140,7 @@ export default function MeetPiPage() {
             </Focus>
           </div>
           <Focus delay={0.2}>
-            <Eyepiece className="mx-auto w-full max-w-[32rem]" label="Portrait · ×1 · Bright field" scale="10 cm">
+            <Eyepiece className="mx-auto w-full max-w-[32rem]" crosshair={false}>
               <Image
                 src={piDetails.image}
                 alt={`Portrait of ${piDetails.name}`}

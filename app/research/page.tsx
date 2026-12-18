@@ -33,7 +33,6 @@ const questions = [
   "Can synthetic and living cells work as one?",
 ];
 
-const scales = ["10 µm", "25 µm", "100 µm", "40 µm"];
 
 export default function ResearchPage() {
   return (
@@ -53,7 +52,6 @@ export default function ResearchPage() {
               className="group flex items-center justify-between gap-6 border-b border-white/15 py-3 text-white/75 transition hover:text-bone"
             >
               <span className="flex items-baseline gap-4">
-                <span className="hud text-gfp">Fig. 0{index + 1}</span>
                 <span className="text-lg">{scheme.title}</span>
               </span>
               <ArrowUpRight className="h-4 w-4 rotate-90 transition group-hover:rotate-[135deg]" />
@@ -80,8 +78,6 @@ export default function ResearchPage() {
                   <Eyepiece
                     tone={bright ? "dark" : "light"}
                     className="mx-auto w-full max-w-[36rem]"
-                    label={`Fig. 0${index + 1} · Live specimen`}
-                    scale={scales[index]}
                   >
                     <Micrograph variant={schemeVariant[scheme.id] ?? "field"} />
                   </Eyepiece>
@@ -89,7 +85,7 @@ export default function ResearchPage() {
               </div>
               <div className={bright ? "lg:order-1" : undefined}>
                 <Tag color={bright ? "#d0175f" : "#7cffb2"} className={bright ? "text-void/60" : "text-white/60"}>
-                  Question 0{index + 1}
+                  The question
                 </Tag>
                 <Focus>
                   <p className={`display mt-8 text-3xl italic sm:text-4xl ${bright ? "text-void/55" : "text-white/55"}`}>

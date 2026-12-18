@@ -39,7 +39,7 @@ export function NewsFeed({ limitCount }: NewsFeedProps) {
 
   return (
     <div className="border-t border-white/15" onMouseLeave={() => setHovered(null)}>
-      <FollowLens src={hovered} label="Entry" />
+      <FollowLens src={hovered} label="News" />
       {items.map((item, index) => {
         const newsImages =
           item.images.length > 0 ? item.images : item.image ? [item.image] : [];
@@ -57,8 +57,7 @@ export function NewsFeed({ limitCount }: NewsFeedProps) {
               >
                 <span className="hud flex items-center gap-2 text-gfp">
                   <span className="h-1.5 w-1.5 rounded-full bg-gfp" />
-                  Entry {String(index + 1).padStart(2, "0")}
-                  {item.date ? <span className="text-white/45">· {item.date}</span> : null}
+                  {item.date ? <span>{item.date}</span> : "News"}
                 </span>
                 <span className="display text-4xl leading-[1] text-bone transition-transform duration-500 group-hover:translate-x-2 sm:text-5xl">
                   {item.title}

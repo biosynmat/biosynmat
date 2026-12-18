@@ -25,7 +25,6 @@ export function Lineage({ steps }: { steps: Step[] }) {
                 transition={{ duration: 0.9, ease: [0.34, 1.56, 0.64, 1] }}
               >
                 <span className="absolute inset-3 rounded-full bg-rfp/70 blur-[2px]" />
-                <span className="hud absolute inset-0 flex items-center justify-center text-bone">G{index + 1}</span>
               </motion.span>
               {!last ? (
                 <svg className="absolute left-1/2 top-[4.5rem] h-[calc(100%+2rem)] w-40 -translate-x-1/2 overflow-visible" viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true">
@@ -65,7 +64,7 @@ export function Lineage({ steps }: { steps: Step[] }) {
               transition={{ duration: 1 }}
             >
               <p className="hud text-gfp">
-                Generation {index + 1} · {step.role}
+                {step.role}
               </p>
               <h3 className="display mt-3 text-4xl leading-[0.95] text-bone sm:text-6xl">{step.place}</h3>
               <p className={cn("mt-4 max-w-md text-base leading-relaxed text-white/60", left ? "md:ml-auto" : "")}>{step.text}</p>

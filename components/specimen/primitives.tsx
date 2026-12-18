@@ -74,14 +74,12 @@ export function FocusLines({ lines, className }: { lines: { content: ReactNode; 
 export function Eyepiece({
   children,
   className,
-  label,
-  scale,
+  crosshair = true,
   tone = "light",
 }: {
   children: ReactNode;
   className?: string;
-  label?: string;
-  scale?: string;
+  crosshair?: boolean;
   tone?: "light" | "dark";
 }) {
   const stroke = tone === "light" ? "rgba(236,235,230,0.55)" : "rgba(5,6,7,0.55)";
@@ -108,20 +106,11 @@ export function Eyepiece({
           );
         })}
       </svg>
-      <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full mix-blend-difference">
-        <line x1="100" y1="88" x2="100" y2="112" stroke="white" strokeOpacity="0.5" strokeWidth="0.4" />
-        <line x1="88" y1="100" x2="112" y2="100" stroke="white" strokeOpacity="0.5" strokeWidth="0.4" />
-      </svg>
-      {label || scale ? (
-        <div className={cn("hud absolute -bottom-9 left-0 right-0 flex justify-between", tone === "light" ? "text-white/60" : "text-void/60")}>
-          <span>{label}</span>
-          {scale ? (
-            <span className="flex items-center gap-2">
-              <span className={cn("block h-px w-10", tone === "light" ? "bg-white/60" : "bg-void/60")} />
-              {scale}
-            </span>
-          ) : null}
-        </div>
+      {crosshair ? (
+        <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full mix-blend-difference">
+          <line x1="100" y1="88" x2="100" y2="112" stroke="white" strokeOpacity="0.5" strokeWidth="0.4" />
+          <line x1="88" y1="100" x2="112" y2="100" stroke="white" strokeOpacity="0.5" strokeWidth="0.4" />
+        </svg>
       ) : null}
     </div>
   );

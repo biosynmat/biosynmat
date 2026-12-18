@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Micrograph } from "@/components/specimen/micrograph";
 import { Eyepiece } from "@/components/specimen/primitives";
-import { contact, specimenFor } from "@/lib/specimens";
+import { contact } from "@/lib/specimens";
 
 const columns = [
   {
@@ -32,7 +32,6 @@ const columns = [
 export function SiteFooter() {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
-  const current = specimenFor(pathname);
   const year = new Date().getFullYear();
 
   return (
@@ -40,7 +39,7 @@ export function SiteFooter() {
       <div className="graticule-dark absolute inset-0 opacity-60" aria-hidden="true" />
       <div className="relative mx-auto w-full max-w-[96rem] px-5 pt-28 sm:px-8 lg:px-12">
         <p className="hud flex justify-between text-white/50">
-          <span>End of observation · {current.code}</span>
+          <span>BioSynMat Lab</span>
           <span>{contact.coords}</span>
         </p>
 
@@ -70,7 +69,7 @@ export function SiteFooter() {
             </a>
           </div>
 
-          <Eyepiece className="mx-auto w-full max-w-[30rem]" label="Live · Kattankulathur" scale="20 µm">
+          <Eyepiece className="mx-auto w-full max-w-[30rem]">
             <Micrograph variant="tissue" speed={0.7} />
           </Eyepiece>
         </div>

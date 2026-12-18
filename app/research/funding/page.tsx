@@ -114,8 +114,6 @@ export default function ResearchFundingPage() {
                 <article className="grid gap-6 border-b border-void/20 py-12 lg:grid-cols-[9rem_1fr_auto] lg:items-start lg:gap-12">
                   <p className="hud flex items-center gap-2 text-void/60">
                     <span className="h-2 w-2 rounded-full" style={{ background: row.color }} />
-                    Entry {String(row.index + 1).padStart(2, "0")}
-                    <br />
                     {row.span?.label}
                   </p>
                   <div className="max-w-2xl">

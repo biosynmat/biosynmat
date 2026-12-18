@@ -28,7 +28,6 @@ function Frame({ children, label, caption, id }: { children: ReactNode; label: s
         {children}
       </svg>
       <figcaption className="hud flex justify-between border-t border-white/10 px-4 py-3 text-white/55">
-        <span>{caption}</span>
         <span>{label}</span>
       </figcaption>
     </figure>

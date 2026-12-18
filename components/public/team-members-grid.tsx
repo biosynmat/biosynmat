@@ -112,7 +112,7 @@ export function TeamMembersGrid() {
             </div>
             <p className="hud mt-10 flex items-center gap-2 text-white/55">
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: stain, boxShadow: `0 0 8px ${stain}` }} />
-              Cell {String(index + 1).padStart(2, "0")} · {member.role}
+              {member.role}
             </p>
             <h3 className="display mt-3 text-5xl text-bone">{member.name}</h3>
             <SocialLinks

@@ -49,8 +49,7 @@ export default function TeamPage() {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/80 via-transparent to-transparent" />
               <div className="hud pointer-events-none absolute inset-x-5 top-5 flex justify-between text-white/80 sm:inset-x-8 sm:top-8">
-                <span>Plate 01 · Whole culture</span>
-                <span>Bright field · ×1</span>
+                <span>The whole lab</span>
               </div>
               <figcaption className="absolute bottom-6 left-5 sm:bottom-10 sm:left-8">
                 <p className="display text-5xl sm:text-8xl">
@@ -66,7 +65,7 @@ export default function TeamPage() {
       <section className="graticule bg-bone py-28 text-void sm:py-36">
         <Container className="grid items-center gap-16 md:grid-cols-[minmax(0,28rem)_1fr]">
           <Focus>
-            <Eyepiece tone="dark" className="w-full" label="Founding cell" scale="10 cm">
+            <Eyepiece tone="dark" className="w-full" crosshair={false}>
               <Image src={piDetails.image} alt={`Portrait of ${piDetails.name}`} fill sizes="28rem" className="object-cover object-top" />
             </Eyepiece>
           </Focus>

@@ -10,8 +10,6 @@ import { cn } from "@/lib/utils";
 
 type Scheme = { id: string; title: string; summary: string };
 
-const scales = ["10 µm", "25 µm", "100 µm", "40 µm"];
-const stains = ["Ex 405 · particles", "Ex 561 · signals", "Ex 488 · tissue", "Ex 561 · living cell"];
 
 function Plate({ scheme, index }: { scheme: Scheme; index: number }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -24,14 +22,13 @@ function Plate({ scheme, index }: { scheme: Scheme; index: number }) {
     <motion.div ref={ref} style={reduce ? undefined : { y }} className={cn("relative", index % 2 ? "lg:mt-56" : "")}>
       <Link href={`/research#${scheme.id}`} data-cursor="Examine" className="group block">
         <motion.div style={reduce ? undefined : { rotate }}>
-          <Eyepiece className="w-full transition duration-700 group-hover:scale-[1.03]" label={`Fig. ${index + 1} · ${stains[index]}`} scale={scales[index]}>
+          <Eyepiece className="w-full transition duration-700 group-hover:scale-[1.03]">
             <div className="h-full w-full transition duration-[1.2s] group-hover:scale-125">
               <Micrograph variant={schemeVariant[scheme.id] ?? "field"} />
             </div>
           </Eyepiece>
         </motion.div>
-        <div className="mt-16 grid grid-cols-[auto_1fr] gap-x-5">
-          <span className="hud pt-3 text-gfp">0{index + 1}</span>
+        <div className="mt-16">
           <div>
             <h3 className="display text-4xl leading-[0.95] text-bone sm:text-5xl">{scheme.title}</h3>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60">{scheme.summary}</p>

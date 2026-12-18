@@ -99,7 +99,7 @@ export default function HomePage() {
       <section className="graticule relative overflow-hidden bg-bone py-32 text-void sm:py-44">
         <Container className="grid items-center gap-20 lg:grid-cols-[1fr_1.1fr]">
           <Focus>
-            <Eyepiece tone="dark" className="mx-auto w-full max-w-[34rem]" label="Principal investigator · ×1" scale="10 cm">
+            <Eyepiece tone="dark" className="mx-auto w-full max-w-[34rem]" crosshair={false}>
               <Image src={piDetails.image} alt={piDetails.name} fill sizes="(min-width: 1024px) 34rem, 90vw" className="object-cover object-top" />
             </Eyepiece>
           </Focus>
@@ -113,8 +113,7 @@ export default function HomePage() {
             <p className="mt-8 max-w-xl text-lg leading-relaxed text-void/70">{piDetails.bio[0]}</p>
             <ol className="mt-12 border-t border-void/15">
               {lineage.map((step, index) => (
-                <li key={step.place} className="grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-4 border-b border-void/15 py-4">
-                  <span className="hud text-void/45">Gen {index + 1}</span>
+                <li key={step.place} className="grid grid-cols-[1fr_auto] items-baseline gap-4 border-b border-void/15 py-4">
                   <span className="display text-2xl sm:text-3xl">{step.place}</span>
                   <span className="hud text-void/60">{step.year}</span>
                 </li>
@@ -147,7 +146,7 @@ export default function HomePage() {
             {readouts.map((r, index) => (
               <Focus key={r.label} delay={index * 0.08} className="flex min-h-[17rem] flex-col justify-between border-b border-r border-white/10 p-6 sm:p-8">
                 <p className="hud text-white/55">
-                  Ch {index + 1} · {r.label}
+                  {r.label}
                 </p>
                 <div>
                   <Counter to={r.value} pad={r.pad} suffix={r.suffix} className="font-mono text-6xl tabular-nums tracking-[-0.04em] text-bone sm:text-7xl" />

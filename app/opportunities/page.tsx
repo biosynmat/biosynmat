@@ -73,7 +73,7 @@ export default function OpportunitiesPage() {
                     </div>
                     <span className="hud absolute left-4 top-4 flex items-center gap-2 text-white/80">
                       <span className="blink h-1.5 w-1.5 rounded-full" style={{ background: position.color }} />
-                      {position.bench} · Open
+                      Open position
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-6 sm:p-8">

@@ -29,7 +29,7 @@ export function SpecimenHeader({ href, title, accent, description, variant = "fi
         <div>
           <Focus>
             <Tag color={s.hue[0]} className="text-white/70">
-              Specimen {s.code} · {s.label} · Stain: {s.stain}
+              {s.label}
             </Tag>
           </Focus>
           <Focus delay={0.1}>
@@ -61,12 +61,9 @@ export function SpecimenHeader({ href, title, accent, description, variant = "fi
         <Focus delay={0.25} className="relative hidden lg:block">
           <div className="glass-slide relative flex aspect-[3/1] -rotate-6 overflow-hidden rounded-[6px] transition duration-700 hover:rotate-0">
             <div className="frosted-label flex w-[34%] flex-col justify-between p-4 text-void">
-              <span className="hud text-void/55">{s.code}</span>
               <span className="display text-3xl leading-none">{s.label}</span>
               <span className="hud text-void/55">
-                {s.stain}
-                <br />
-                BioSynMat · 2025
+                BioSynMat Lab
               </span>
             </div>
             <div className="relative flex flex-1 items-center justify-center">
@@ -76,7 +73,6 @@ export function SpecimenHeader({ href, title, accent, description, variant = "fi
               </div>
             </div>
           </div>
-          <p className="hud mt-10 text-right text-white/45">Mounted · 25 × 75 mm · Cover glass No. 1.5</p>
         </Focus>
       </Container>
     </section>
