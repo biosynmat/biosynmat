@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Newspaper } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
 import { NewsFeed } from "@/components/public/news-feed";
+import { Container } from "@/components/specimen/primitives";
+import { SpecimenHeader } from "@/components/specimen/specimen-header";
 
 export const metadata: Metadata = {
   title: "News",
@@ -15,13 +15,19 @@ export const metadata: Metadata = {
 
 export default function NewsPage() {
   return (
-    <div className="px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <PageHeader
-        title="News"
+    <>
+      <SpecimenHeader
+        href="/news"
+        title="Latest from"
+        accent="the lab."
         description="Latest updates from BioSynMat."
-        icon={Newspaper}
+        variant="communication"
       />
-      <NewsFeed />
-    </div>
+      <section className="grain relative overflow-hidden bg-void pb-32 text-bone">
+        <Container>
+          <NewsFeed />
+        </Container>
+      </section>
+    </>
   );
 }

@@ -2,7 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
-import { CalendarDays } from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { useState } from "react";
+import { FollowLens } from "@/components/specimen/follow-lens";
 import { queryKeys } from "@/lib/query-keys";
 import { readNews } from "@/lib/firebase/public-read";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
@@ -21,6 +23,7 @@ type NewsFeedProps = {
 };
 
 export function NewsFeed({ limitCount }: NewsFeedProps) {
+  const [hovered, setHovered] = useState<string | null>(null);
   const { data: items = [], isLoading } = useQuery({
     queryKey: queryKeys.news(limitCount),
     queryFn: () => readNews(limitCount),
@@ -35,51 +38,36 @@ export function NewsFeed({ limitCount }: NewsFeedProps) {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      {items.map((item) => {
+    <div className="border-t border-white/15" onMouseLeave={() => setHovered(null)}>
+      <FollowLens src={hovered} label="News" />
+      {items.map((item, index) => {
         const newsImages =
           item.images.length > 0 ? item.images : item.image ? [item.image] : [];
         const coverImage = newsImages[0] ?? "";
 
         return (
-          <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            {coverImage ? (
-              <Image
-                src={coverImage}
-                alt={item.title}
-                width={720}
-                height={360}
-                className="mb-3 aspect-[16/9] w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
-              />
-            ) : null}
-            {item.date ? (
-              <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                <CalendarDays className="h-3.5 w-3.5" />
-                {item.date}
-              </p>
-            ) : null}
-            <h2 className="mb-2 text-xl font-semibold text-slate-900">
-              {item.title}
-            </h2>
-            {item.summary ? (
-              <p className="text-sm leading-relaxed text-slate-700">
-                {item.summary}
-              </p>
-            ) : null}
-            {item.images.length > 1 ? (
-              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                +{item.images.length - 1} more photos
-              </p>
-            ) : null}
-            <Dialog>
-              <DialogTrigger asChild>
-                <button
-                  type="button"
-                  className="mt-4 inline-flex items-center rounded-full bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
-                >
-                  Know More
-                </button>
-              </DialogTrigger>
+          <Dialog key={item.id}>
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                data-cursor="Read entry"
+                onMouseEnter={() => setHovered(coverImage || null)}
+                onFocus={() => setHovered(coverImage || null)}
+                className="group grid w-full gap-x-10 gap-y-3 border-b border-white/15 py-9 text-left transition-colors duration-500 hover:bg-white/[0.03] lg:grid-cols-[11rem_1.3fr_1fr]"
+              >
+                <span className="hud flex items-center gap-2 text-gfp">
+                  <span className="h-1.5 w-1.5 rounded-full bg-gfp" />
+                  {item.date ? <span>{item.date}</span> : "News"}
+                </span>
+                <span className="display text-4xl leading-[1] text-bone transition-transform duration-500 group-hover:translate-x-2 sm:text-5xl">
+                  {item.title}
+                </span>
+                <span className="flex items-start justify-between gap-6">
+                  <span className="line-clamp-3 text-sm leading-relaxed text-white/60">{item.summary}</span>
+                  <ArrowUpRight className="h-5 w-5 shrink-0 text-white/50 transition duration-500 group-hover:rotate-45 group-hover:text-gfp" />
+                </span>
+              </button>
+            </DialogTrigger>
               <DialogContent className="max-h-[90vh] overflow-y-auto p-4 sm:max-w-5xl sm:p-6">
                 {newsImages.length > 0 ? (
                   <div
@@ -117,13 +105,12 @@ export function NewsFeed({ limitCount }: NewsFeedProps) {
                 </DialogHeader>
                 {item.contentHtml ? (
                   <div
-                    className="prose prose-slate mt-4 max-w-none text-sm"
+                    className="prose-news mt-4 max-w-none text-sm text-slate-700"
                     dangerouslySetInnerHTML={{ __html: item.contentHtml }}
                   />
                 ) : null}
               </DialogContent>
-            </Dialog>
-          </article>
+          </Dialog>
         );
       })}
     </div>

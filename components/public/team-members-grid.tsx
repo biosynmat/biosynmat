@@ -71,28 +71,50 @@ export function TeamMembersGrid() {
     return <LoadingIndicator label="Loading team members..." />;
   }
 
+  const stains = ["#7cffb2", "#ff4f8b", "#7b8cff", "#ffb86b"];
+
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((member) => (
-        <article
-          key={member.id}
-          className="group relative isolate aspect-[3/4] overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-100 shadow-sm"
-        >
-          {member.image ? (
-            <Image
-              src={member.image}
-              alt={`Portrait of ${member.name}`}
-              width={960}
-              height={1280}
-              className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="h-full w-full bg-slate-200" />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
-          <div className="absolute inset-x-4 bottom-4 rounded-[1.5rem] border border-white/15 bg-black/50 px-5 py-4 backdrop-blur-md sm:inset-x-5 sm:bottom-5">
-            <h3 className="text-3xl font-semibold text-white">{member.name}</h3>
-            <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-white/75 sm:text-sm">{member.role}</p>
+    <div className="grid gap-x-10 gap-y-20 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((member, index) => {
+        const stain = stains[index % stains.length];
+        return (
+          <article key={member.id} className="group relative">
+            <div className="relative aspect-square">
+              <div className="absolute inset-0 overflow-hidden rounded-full bg-void ring-1 ring-white/15">
+                {member.image ? (
+                  <Image
+                    src={member.image}
+                    alt={`Portrait of ${member.name}`}
+                    width={640}
+                    height={640}
+                    className="h-full w-full object-cover object-top grayscale transition duration-[1.2s] group-hover:scale-105 group-hover:grayscale-0"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-void-3" />
+                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 mix-blend-multiply transition duration-[1.2s] group-hover:opacity-0"
+                  style={{ background: stain }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full"
+                  style={{ boxShadow: `inset 0 0 60px 10px #050607, inset 0 0 0 2px ${stain}88` }}
+                />
+              </div>
+              <svg viewBox="0 0 200 200" aria-hidden="true" className="spin-slow pointer-events-none absolute -inset-[5%] h-[110%] w-[110%] transition duration-700 group-hover:opacity-100 sm:opacity-60">
+                {Array.from({ length: 60 }, (_, i) => {
+                  const a = (i / 60) * Math.PI * 2;
+                  return <circle key={i} cx={100 + Math.cos(a) * 97} cy={100 + Math.sin(a) * 97} r={i % 5 === 0 ? 1.6 : 0.9} fill={stain} />;
+                })}
+              </svg>
+            </div>
+            <p className="hud mt-10 flex items-center gap-2 text-white/55">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: stain, boxShadow: `0 0 8px ${stain}` }} />
+              {member.role}
+            </p>
+            <h3 className="display mt-3 text-5xl text-bone">{member.name}</h3>
             <SocialLinks
               name={member.name}
               linkedin={member.linkedin}
@@ -101,11 +123,11 @@ export function TeamMembersGrid() {
               webofscience={member.webofscience}
               scopus={member.scopus}
               variant="light"
-              className="mt-2"
+              className="mt-5"
             />
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   );
 }

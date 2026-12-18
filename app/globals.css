@@ -1,6 +1,9 @@
 @import "tailwindcss";
+/* UploadThing ships a Tailwind v3 build; keep it in the base layer so it cannot override v4 utilities. */
+@import "@uploadthing/react/styles.css" layer(base);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -44,8 +47,18 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-heading: var(--font-heading);
+  --font-sans: var(--font-inter-tight), "Segoe UI", system-ui, sans-serif;
+  --font-serif: var(--font-instrument), "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-void: #050607;
+  --color-void-2: #0d1012;
+  --color-void-3: #161a1d;
+  --color-bone: #ecebe6;
+  --color-bone-2: #dfddd5;
+  --color-gfp: #7cffb2;
+  --color-rfp: #ff4f8b;
+  --color-dapi: #7b8cff;
+  --color-ink: #050607;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -88,43 +101,29 @@
   box-sizing: border-box;
 }
 
+@layer base {
+html {
+  scroll-behavior: auto;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(1100px 500px at 10% -10%, #e8f2ff 0%, transparent 60%),
-    radial-gradient(900px 400px at 90% -5%, #edf6f7 0%, transparent 55%),
-    var(--background);
-  font-family: var(--font-body), "Segoe UI", sans-serif;
-  cursor: url("/cursors/arrowhead-rounded-outline.svg") 2 2, auto;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-heading), Georgia, serif;
-  letter-spacing: -0.01em;
+  background: #050607;
+  overflow-x: clip;
+  font-family: var(--font-inter-tight), "Segoe UI", system-ui, sans-serif;
 }
 
 a {
   color: inherit;
   text-decoration: none;
-  cursor: pointer !important;
+  cursor: pointer;
 }
 
-:is(
-  button,
-  a[data-slot="button"],
-  [data-slot="button"],
-  [role="button"],
-  input[type="button"],
-  input[type="submit"],
-  input[type="reset"]
-){
-  cursor: pointer !important;
+:is(button, a[data-slot="button"], [data-slot="button"], [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) {
+  cursor: pointer;
 }
-
+}
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -204,9 +203,112 @@ a {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
   }
   html {
     @apply font-sans;
   }
+}
+
+/* ================= BioSynMat · "Specimen" design system =================
+ * The site is a fluorescence microscope. Dark field (void) and bright field (bone)
+ * alternate like switching illumination; three stain channels carry the colour.
+ */
+
+::selection {
+  background: #7cffb2;
+  color: #050607;
+}
+
+.prose-news :where(p) { margin: 0.75em 0; line-height: 1.7; }
+.prose-news :where(a) { color: #0f766e; text-decoration: underline; }
+.prose-news :where(ul, ol) { padding-left: 1.25rem; list-style: disc; }
+
+/* Instrument readout text */
+.hud {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.66rem;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: var(--font-instrument), "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+}
+
+.stain-gfp { color: #7cffb2; }
+.stain-rfp { color: #ff4f8b; }
+.stain-dapi { color: #7b8cff; }
+
+.glow-gfp { text-shadow: 0 0 24px rgba(124, 255, 178, 0.55); }
+.glow-rfp { text-shadow: 0 0 24px rgba(255, 79, 139, 0.55); }
+
+/* Film grain was removed: an SVG noise filter over tall sections cost frames while scrolling. */
+.grain { position: relative; }
+
+/* Hairline measuring grid used on bright-field sections */
+.graticule {
+  background-image:
+    linear-gradient(to right, rgba(5, 6, 7, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 6, 7, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.graticule-dark {
+  background-image:
+    linear-gradient(to right, rgba(236, 235, 230, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 235, 230, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* A microscope glass slide */
+.glass-slide {
+  background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 40%, rgba(255, 255, 255, 0.08)),
+    rgba(180, 220, 230, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+
+.frosted-label {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 4px),
+    rgba(236, 235, 230, 0.9);
+}
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 40s linear infinite; }
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+.blink { animation: blink 1.4s steps(2, jump-none) infinite; }
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+.scanline { animation: scan 7s linear infinite; }
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(0.4em); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@media (pointer: fine) {
+  html.has-reticle,
+  html.has-reticle body,
+  html.has-reticle a,
+  html.has-reticle button,
+  html.has-reticle [role="button"] {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow, .blink, .scanline, .empty-stay-tuned { animation: none !important; }
 }

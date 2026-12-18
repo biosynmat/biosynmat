@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { readGroupPublications } from "@/lib/firebase/public-read";
 import { queryKeys } from "@/lib/query-keys";
 
-export function GroupPublicationsFeed() {
+export function GroupPublicationsFeed({ tone = "bright" }: { tone?: "bright" | "dark" }) {
   const { data: items = [], isLoading } = useQuery({
     queryKey: queryKeys.groupPublications,
     queryFn: readGroupPublications,
@@ -21,5 +21,5 @@ export function GroupPublicationsFeed() {
     return <EmptyState message="Stay tuned..." />;
   }
 
-  return <PublicationGrid items={items} />;
+  return <PublicationGrid items={items} tone={tone} />;
 }

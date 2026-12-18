@@ -7,30 +7,17 @@ type LoadingIndicatorProps = {
   className?: string;
 };
 
-export function LoadingIndicator({
-  label = "Loading data...",
-  className,
-}: LoadingIndicatorProps) {
+/** A reticle hunting for focus while data loads. */
+export function LoadingIndicator({ label = "Loading data...", className }: LoadingIndicatorProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center gap-3 py-6 text-center",
-        className,
-      )}
-      role="status"
-      aria-live="polite"
-    >
-      <div className="relative h-12 w-12">
-        <span className="absolute inset-0 rounded-full border-4 border-teal-100" />
-        <span className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-teal-600 border-r-teal-400" />
-        <span className="absolute inset-2 animate-pulse rounded-full bg-teal-100/80" />
-      </div>
-      <div className="flex items-center gap-1">
-        <span className="h-2 w-2 animate-bounce rounded-full bg-teal-700 [animation-delay:-0.2s]" />
-        <span className="h-2 w-2 animate-bounce rounded-full bg-teal-500 [animation-delay:-0.1s]" />
-        <span className="h-2 w-2 animate-bounce rounded-full bg-teal-300" />
-      </div>
-      <p className="text-sm font-medium text-slate-600">{label}</p>
+    <div className={cn("flex items-center gap-4 py-10 opacity-70", className)} role="status" aria-live="polite">
+      <span className="relative block h-10 w-10">
+        <span className="absolute inset-0 animate-spin rounded-full border border-current border-t-transparent [animation-duration:1.6s]" />
+        <span className="absolute inset-[30%] animate-pulse rounded-full bg-current opacity-40 blur-[3px]" />
+        <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-current opacity-30" />
+        <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-current opacity-30" />
+      </span>
+      <span className="font-mono text-xs uppercase tracking-[0.12em]">Focusing · {label}</span>
     </div>
   );
 }

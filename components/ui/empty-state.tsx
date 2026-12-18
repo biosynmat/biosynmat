@@ -11,10 +11,8 @@ export function EmptyState({ message, className }: EmptyStateProps) {
   return (
     <p
       className={cn(
-        "text-sm text-slate-600",
-        isStayTuned
-          ? "empty-stay-tuned text-2xl font-semibold tracking-wide text-teal-800 sm:text-3xl"
-          : "",
+        "py-6 text-sm opacity-70",
+        isStayTuned ? "empty-stay-tuned font-serif text-4xl italic opacity-80 sm:text-5xl" : "",
         className,
       )}
     >

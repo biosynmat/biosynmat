@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
-import { SectionCard } from "@/components/ui/section-card";
-import { CollaborationMap } from "@/components/research/collaboration-map";
+import { ArrowUpRight } from "lucide-react";
+import { CollaborationMap, collaborationCountryCount } from "@/components/research/collaboration-map";
+import { Micrograph } from "@/components/specimen/micrograph";
+import { schemeVariant } from "@/lib/specimens";
+import { Container, Eyepiece, Focus, Tag } from "@/components/specimen/primitives";
+import { SpecimenHeader } from "@/components/specimen/specimen-header";
+import { Schematics } from "@/components/specimen/schematics";
 import { researchSchemes } from "@/lib/site-data";
+import { fundingItems } from "@/lib/funding";
 
 export const metadata: Metadata = {
   title: "Research",
@@ -22,74 +26,124 @@ export const metadata: Metadata = {
   },
 };
 
+const questions = [
+  "Can we program a compartment from the bottom up?",
+  "How do synthetic cells talk to each other?",
+  "When do many protocells become a tissue?",
+  "Can synthetic and living cells work as one?",
+];
+
+
 export default function ResearchPage() {
   return (
-    <div className="px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <PageHeader
-        title="Research"
+    <>
+      <SpecimenHeader
+        href="/research"
+        title="Engineering protocells as"
+        accent="minimal models of life."
         description="Our research program investigates how synthetic protocells can model natural cellular behavior and scale toward higher-order tissue-like systems."
-      />
-      <div className="mb-8 rounded-3xl border border-teal-100 bg-teal-50 p-6 sm:p-8">
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-          <div>
-            <h2 className="text-2xl font-semibold text-slate-900">Research Funding</h2>
-            <p className="mt-2 max-w-3xl text-slate-700">
-              Explore the grants and fellowships supporting our ongoing research activities.
+        variant="communication"
+      >
+        <nav aria-label="Research themes" className="flex flex-col border-t border-white/15">
+          {researchSchemes.map((scheme, index) => (
+            <a
+              key={scheme.id}
+              href={`#${scheme.id}`}
+              className="group flex items-center justify-between gap-6 border-b border-white/15 py-3 text-white/75 transition hover:text-bone"
+            >
+              <span className="flex items-baseline gap-4">
+                <span className="text-lg">{scheme.title}</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 rotate-90 transition group-hover:rotate-[135deg]" />
+            </a>
+          ))}
+        </nav>
+      </SpecimenHeader>
+
+      {researchSchemes.map((scheme, index) => {
+        const bright = index % 2 === 1;
+        return (
+          <section
+            key={scheme.id}
+            id={scheme.id}
+            className={
+              bright
+                ? "graticule relative scroll-mt-10 bg-bone py-28 text-void sm:py-40"
+                : "grain relative scroll-mt-10 overflow-hidden bg-void py-28 text-bone sm:py-40"
+            }
+          >
+            <Container className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
+              <div className={bright ? "lg:order-2" : undefined}>
+                <Focus>
+                  <Eyepiece
+                    tone={bright ? "dark" : "light"}
+                    className="mx-auto w-full max-w-[36rem]"
+                  >
+                    <Micrograph variant={schemeVariant[scheme.id] ?? "field"} />
+                  </Eyepiece>
+                </Focus>
+              </div>
+              <div className={bright ? "lg:order-1" : undefined}>
+                <Tag color={bright ? "#d0175f" : "#7cffb2"} className={bright ? "text-void/60" : "text-white/60"}>
+                  The question
+                </Tag>
+                <Focus>
+                  <p className={`display mt-8 text-3xl italic sm:text-4xl ${bright ? "text-void/55" : "text-white/55"}`}>
+                    {questions[index]}
+                  </p>
+                  <h2 className="display mt-6 text-6xl sm:text-7xl lg:text-[5.6rem]">{scheme.title}</h2>
+                  <p className={`mt-8 max-w-xl text-lg leading-relaxed ${bright ? "text-void/70" : "text-white/65"}`}>{scheme.summary}</p>
+                </Focus>
+                <Focus className="mt-14">
+                  <Schematics schemeId={scheme.id} className={bright ? "text-void/55" : "text-white/55"} />
+                </Focus>
+              </div>
+            </Container>
+          </section>
+        );
+      })}
+
+      <section className="grain relative overflow-hidden bg-void py-28 text-bone sm:py-36">
+        <Container>
+          <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
+            <div>
+              <Tag className="text-white/60">Global network</Tag>
+              <h2 className="display mt-8 text-6xl sm:text-8xl">
+                Signals across <em className="stain-gfp glow-gfp">{collaborationCountryCount} countries.</em>
+              </h2>
+            </div>
+            <p className="max-w-md text-lg leading-relaxed text-white/60 lg:justify-self-end">
+              Like our protocells, we work by exchanging signals. Hover over a highlighted country to see where our
+              collaborators are.
             </p>
           </div>
-          <div>
-            <Link
-              href="/research/funding"
-              className="teal-link inline-flex items-center rounded-full bg-teal-700 px-5 py-2.5 text-sm font-semibold transition hover:bg-teal-800"
-            >
-              View Funding
-            </Link>
-          </div>
-        </div>
-      </div>
+          <Focus className="mt-14">
+            <CollaborationMap />
+          </Focus>
+        </Container>
+      </section>
 
-      <CollaborationMap />
-
-      <div className="grid gap-6">
-        {researchSchemes.map((scheme) => (
-          <SectionCard key={scheme.id}>
-            <h2 className="text-2xl font-semibold text-slate-900">{scheme.title}</h2>
-            <p className="mt-3 leading-relaxed text-slate-700">{scheme.summary}</p>
-            <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              {!scheme.image ? (
-                <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 text-center text-sm font-medium text-slate-500">
-                  Scheme image will be added soon.
-                </div>
-              ) : scheme.id === "scheme-1" ? (
-                <div className="grid gap-3">
-                  <Image
-                    src="/research/slide1.jpg"
-                    alt="Second research scheme illustration"
-                    width={1400}
-                    height={850}
-                    className="mx-auto h-auto w-full max-w-3xl rounded-xl object-contain"
-                  />
-                  <Image
-                    src="/research/slide3.jpg"
-                    alt="Inter-protocellular communication pathway"
-                    width={1400}
-                    height={850}
-                    className="mx-auto h-auto w-full max-w-3xl rounded-xl object-contain"
-                  />
-                </div>
-              ) : (
-                <Image
-                  src={scheme.image}
-                  alt={`${scheme.title} diagram`}
-                  width={1400}
-                  height={850}
-                  className="mx-auto h-auto w-full max-w-3xl rounded-xl object-contain"
-                />
-              )}
+      <section className="bg-bone py-20 text-void sm:py-28">
+        <Container>
+          <Link
+            href="/research/funding"
+            data-cursor="Open ledger"
+            className="group flex flex-col gap-8 border-y border-void/20 py-12 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <Tag color="#d0175f" className="text-void/60">
+                Funding
+              </Tag>
+              <p className="display mt-6 text-5xl sm:text-7xl">
+                Backed by {fundingItems.length} major <em>grants &amp; fellowships.</em>
+              </p>
             </div>
-          </SectionCard>
-        ))}
-      </div>
-    </div>
+            <span className="inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-void text-bone transition duration-500 group-hover:rotate-45 group-hover:bg-[#d0175f]">
+              <ArrowUpRight className="h-8 w-8" />
+            </span>
+          </Link>
+        </Container>
+      </section>
+    </>
   );
 }

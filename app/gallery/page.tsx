@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui/page-header";
 import { GalleryFeedLoader } from "@/components/public/gallery-feed-loader";
+import { Container } from "@/components/specimen/primitives";
+import { SpecimenHeader } from "@/components/specimen/specimen-header";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -14,12 +15,19 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <div className="px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <PageHeader
-        title="Gallery"
+    <>
+      <SpecimenHeader
+        href="/gallery"
+        title="Life in"
+        accent="the lab."
         description="Latest images from BioSynMat lab activities, research snapshots, and academic events."
+        variant="field"
       />
-      <GalleryFeedLoader />
-    </div>
+      <section className="graticule bg-bone py-24 text-void sm:py-32">
+        <Container>
+          <GalleryFeedLoader />
+        </Container>
+      </section>
+    </>
   );
 }

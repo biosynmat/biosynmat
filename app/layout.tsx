@@ -1,28 +1,26 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Lora, Source_Sans_3, Geist } from "next/font/google";
-import "@uploadthing/react/styles.css";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { SitePreloader } from "@/components/public/site-preloader";
+import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/shell/site-header";
+import { SiteFooter } from "@/components/shell/site-footer";
+import { SiteMain } from "@/components/site-main";
+import { Hud } from "@/components/shell/hud";
+import { Reticle } from "@/components/shell/reticle";
+import { SmoothScroll } from "@/components/shell/smooth-scroll";
 import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
-
-const headingFont = Lora({
+const serif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["500", "600", "700"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
 });
 
-const bodyFont = Source_Sans_3({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
-});
+const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
+
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 const siteUrl = getSiteUrl();
 const structuredData = {
@@ -121,24 +119,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)}>
-      <body
-        className={`${headingFont.variable} ${bodyFont.variable} antialiased`}
-      >
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <QueryProvider>
-          <SitePreloader />
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1 flex justify-center">
-              <div className="w-full max-w-7xl">{children}</div>
-            </main>
+            <SiteMain>{children}</SiteMain>
             <SiteFooter />
           </div>
         </QueryProvider>
+        <Hud />
+        <Reticle />
+        <SmoothScroll />
         <Analytics />
       </body>
     </html>

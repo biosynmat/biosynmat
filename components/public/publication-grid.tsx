@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -15,113 +15,49 @@ import type { PublicationRecord } from "@/lib/admin-types";
 
 type PublicationGridProps = {
   items: PublicationRecord[];
+  tone?: "bright" | "dark";
 };
 
-export function PublicationGrid({ items }: PublicationGridProps) {
+export function PublicationGrid({ items, tone = "bright" }: PublicationGridProps) {
+  const dark = tone === "dark";
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [currentSlide, setCurrentSlide] = useState(0);
 
   const selectedPublication = useMemo(
     () => items.find((item) => item.id === selectedId) ?? null,
     [items, selectedId],
   );
 
-  const slideshowItems = useMemo(
-    () => items.filter((item) => Boolean(item.coverImage)),
-    [items],
-  );
-  const safeCurrentSlide =
-    slideshowItems.length > 0 ? currentSlide % slideshowItems.length : 0;
-
-  useEffect(() => {
-    if (slideshowItems.length <= 1) {
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slideshowItems.length);
-    }, 4000);
-
-    return () => clearInterval(timer);
-  }, [slideshowItems.length]);
-
   return (
     <>
-      {slideshowItems.length > 0 ? (
-        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-          <div className="relative h-[360px] overflow-hidden rounded-xl border border-slate-200 bg-white sm:h-[460px]">
-            {slideshowItems.map((item, index) => (
-              <button
-                key={`slide-${item.id}`}
-                type="button"
-                onClick={() => setSelectedId(item.id)}
-                className={`absolute inset-0 transition-opacity duration-700 ${index === safeCurrentSlide ? "opacity-100" : "pointer-events-none opacity-0"}`}
-                aria-label={`Open ${item.title}`}
-              >
-                <div className="flex h-full flex-col">
-                  <div className="relative flex-1 bg-slate-100 p-3">
-                    <Image
-                      src={item.coverImage ?? ""}
-                      alt={`${item.title} cover`}
-                      fill
-                      className="object-contain p-3"
-                    />
-                  </div>
-                  <div className="border-t border-slate-200 bg-white p-4 text-left sm:p-5">
-                    <p className="line-clamp-2 text-base font-bold leading-tight text-slate-900 sm:text-xl">
-                      {item.title}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-xs font-medium text-slate-700 sm:text-sm">
-                      {item.authors}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-          {slideshowItems.length > 1 ? (
-            <div className="mt-3 flex items-center justify-center gap-2">
-              {slideshowItems.map((item, index) => (
-                <button
-                  key={`slide-dot-${item.id}`}
-                  type="button"
-                  onClick={() => setCurrentSlide(index)}
-                  className={`h-2.5 rounded-full transition-all ${index === safeCurrentSlide ? "w-6 bg-teal-700" : "w-2.5 bg-slate-300 hover:bg-slate-400"}`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <article
-            key={item.id}
-            className="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300 hover:bg-white"
-          >
-            <div
-              className={`mb-3 h-2 rounded-full bg-gradient-to-r ${item.coverTone}`}
-              aria-hidden
-            />
-            <h3 className="text-lg font-semibold leading-tight text-slate-900">
-              {item.title}
-            </h3>
-            <p className="mt-2 text-sm text-slate-700">{item.authors}</p>
-            <p className="mt-1 text-sm text-slate-600">
-              {item.venue ? `${item.venue} • ${item.year}` : String(item.year)}
-            </p>
+      <ol className={dark ? "border-t border-white/15" : "border-t border-void/15"}>
+        {items.map((item, index) => (
+          <li key={item.id}>
             <button
               type="button"
+              data-cursor="Open"
               onClick={() => setSelectedId(item.id)}
-              className="mt-4 inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              className={`group grid w-full grid-cols-[3rem_1fr] items-baseline gap-x-4 gap-y-2 border-b py-7 text-left transition-colors duration-500 sm:grid-cols-[4.5rem_1fr_auto] sm:gap-x-8 ${dark ? "border-white/15 hover:bg-white/[0.03]" : "border-void/15 hover:bg-void/[0.04]"}`}
             >
-              View More
+              <span className={`hud ${dark ? "text-gfp" : "text-void/45"}`}>[{String(index + 1).padStart(2, "0")}]</span>
+              <span>
+                <span className={`display block text-3xl leading-[1.02] transition-transform duration-500 group-hover:translate-x-2 sm:text-[2.6rem] ${dark ? "text-bone" : "text-void"}`}>
+                  {item.title}
+                </span>
+                <span className={`mt-3 block max-w-3xl text-sm leading-relaxed ${dark ? "text-white/60" : "text-void/60"}`}>
+                  {item.authors}
+                  {item.venue ? (
+                    <>
+                      {" · "}
+                      <em className={dark ? "text-white/80" : "text-void/80"}>{item.venue}</em>
+                    </>
+                  ) : null}
+                </span>
+              </span>
+              <span className={`hud col-start-2 sm:col-start-3 sm:row-start-1 ${dark ? "text-white/60" : "text-void/60"}`}>{item.year}</span>
             </button>
-          </article>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <Dialog
         open={Boolean(selectedPublication)}
@@ -165,7 +101,7 @@ export function PublicationGrid({ items }: PublicationGridProps) {
                     href={selectedPublication.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="teal-link inline-flex items-center rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold transition hover:bg-teal-800"
+                    className="inline-flex items-center rounded-full bg-void px-4 py-2 text-sm font-semibold text-bone transition hover:bg-void/80"
                   >
                     View Publication
                   </a>
