@@ -26,8 +26,8 @@ export function Focus({
   return (
     <Tag
       className={className}
-      initial={reduce ? false : { opacity: 0, filter: "blur(14px)", scale: 1.03 }}
-      whileInView={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+      initial={reduce ? false : { opacity: 0, filter: "blur(8px)", y: 24 }}
+      whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
       viewport={{ once: true, margin: "-8% 0px" }}
       transition={{ duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -39,11 +39,10 @@ export function Focus({
 function FocusLine({ progress, index, total, children, className }: { progress: MotionValue<number>; index: number; total: number; children: ReactNode; className?: string }) {
   const start = index / (total + 1);
   const end = (index + 1.4) / (total + 1);
-  const blur = useTransform(progress, [start, end], ["blur(16px)", "blur(0px)"]);
   const opacity = useTransform(progress, [start, end], [0.15, 1]);
   const x = useTransform(progress, [start, end], [index % 2 ? 40 : -40, 0]);
   return (
-    <motion.span style={{ filter: blur, opacity, x }} className={cn("block", className)}>
+    <motion.span style={{ opacity, x }} className={cn("block", className)}>
       {children}
     </motion.span>
   );

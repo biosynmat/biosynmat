@@ -155,17 +155,40 @@ export function SiteHeader() {
         <div className="flex items-start justify-between px-5 pt-5 sm:px-8 lg:px-12">
           <Link href="/" aria-label="BioSynMat home" className="pointer-events-auto flex items-center gap-3" data-cursor="Home">
             <Wordmark />
-            <span className="hud hidden leading-tight text-white/70 sm:block">
+            <span className="hud hidden leading-tight text-white/70 sm:block lg:hidden 2xl:block">
               Lab of
               <br />
               synthetic life
             </span>
           </Link>
 
-          <p className="hud hidden items-center gap-2 pt-2 text-white/80 lg:flex">
-            <span className="blink h-1.5 w-1.5 rounded-full bg-white" />
-            Live · {current.code} · {current.label} · Stain: {current.stain}
-          </p>
+          <nav aria-label="Main" className="pointer-events-auto hidden items-center gap-1 pt-1 lg:flex">
+            {specimens
+              .filter((item) => item.href !== "/")
+              .map((item) => {
+                const active = item.href === current.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "hud group relative rounded-full px-2.5 py-2 transition-colors xl:px-3",
+                      active ? "text-white" : "text-white/70 hover:text-white",
+                      item.href === "/opportunities" && "ml-3 border border-white/60 px-4 text-white xl:px-4",
+                    )}
+                  >
+                    {item.label}
+                    <span
+                      className={cn(
+                        "absolute inset-x-3 bottom-1 h-px origin-left bg-white transition-transform duration-500",
+                        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                      )}
+                    />
+                  </Link>
+                );
+              })}
+          </nav>
 
           <button
             type="button"
@@ -174,7 +197,7 @@ export function SiteHeader() {
             aria-controls="slide-box"
             aria-label={open ? "Close the slide box" : "Open the slide box navigation"}
             data-cursor={open ? "Close" : "Open"}
-            className="hud pointer-events-auto flex items-center gap-3 pt-1.5 text-white"
+            className="hud pointer-events-auto flex items-center gap-3 pt-1.5 text-white lg:hidden"
           >
             <span className="relative block h-4 w-7" aria-hidden="true">
               <span className={cn("absolute left-0 h-[3px] w-7 border border-white transition-all duration-500", open ? "top-[7px] rotate-45" : "top-0")} />

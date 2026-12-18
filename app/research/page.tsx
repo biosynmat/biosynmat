@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CollaborationMap, collaborationCountryCount } from "@/components/research/collaboration-map";
@@ -24,10 +23,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/research",
   },
-};
-
-const schemeFigures: Record<string, string[]> = {
-  "scheme-1": ["/research/slide1.jpg", "/research/slide3.jpg"],
 };
 
 const questions = [
@@ -67,7 +62,6 @@ export default function ResearchPage() {
       </SpecimenHeader>
 
       {researchSchemes.map((scheme, index) => {
-        const figures = schemeFigures[scheme.id] ?? (scheme.image ? [scheme.image] : []);
         const bright = index % 2 === 1;
         return (
           <section
@@ -79,8 +73,8 @@ export default function ResearchPage() {
                 : "grain relative scroll-mt-10 overflow-hidden bg-void py-28 text-bone sm:py-40"
             }
           >
-            <Container className="grid items-start gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
-              <div className={bright ? "lg:order-2 lg:sticky lg:top-24" : "lg:sticky lg:top-24"}>
+            <Container className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
+              <div className={bright ? "lg:order-2" : undefined}>
                 <Focus>
                   <Eyepiece
                     tone={bright ? "dark" : "light"}
@@ -103,29 +97,6 @@ export default function ResearchPage() {
                   <h2 className="display mt-6 text-6xl sm:text-7xl lg:text-[5.6rem]">{scheme.title}</h2>
                   <p className={`mt-8 max-w-xl text-lg leading-relaxed ${bright ? "text-void/70" : "text-white/65"}`}>{scheme.summary}</p>
                 </Focus>
-                <div className="mt-14 space-y-8">
-                  {figures.map((src, figIndex) => (
-                    <Focus key={src} as="figure" delay={figIndex * 0.08}>
-                      <div className="overflow-hidden rounded-md bg-white p-3 ring-1 ring-black/5">
-                        <Image
-                          src={src}
-                          alt={`${scheme.title} scheme ${figIndex + 1}`}
-                          width={1280}
-                          height={720}
-                          sizes="(min-width: 1024px) 45vw, 100vw"
-                          className="h-auto w-full object-contain"
-                        />
-                      </div>
-                      <figcaption className={`hud mt-3 flex justify-between ${bright ? "text-void/55" : "text-white/55"}`}>
-                        <span>
-                          Scheme {index + 1}
-                          {figures.length > 1 ? String.fromCharCode(97 + figIndex) : ""}
-                        </span>
-                        <span>{scheme.title}</span>
-                      </figcaption>
-                    </Focus>
-                  ))}
-                </div>
               </div>
             </Container>
           </section>

@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef } from "react";
+import { drawGlow } from "@/components/specimen/glow";
 
 const RC = 40; // protocell radius, world units (µm-ish)
 const BEADS = 110;
@@ -57,9 +58,8 @@ const stages = [
 function Stage({ progress, stage, index }: { progress: MotionValue<number>; stage: (typeof stages)[number]; index: number }) {
   const opacity = useTransform(progress, [stage.from, stage.from + 0.04, stage.to - 0.04, stage.to], [0, 1, 1, 0]);
   const y = useTransform(progress, [stage.from, stage.from + 0.05, stage.to], [40, 0, -30]);
-  const blur = useTransform(progress, [stage.from, stage.from + 0.05, stage.to - 0.04, stage.to], ["blur(12px)", "blur(0px)", "blur(0px)", "blur(12px)"]);
   return (
-    <motion.div style={{ opacity, y, filter: blur }} className="absolute inset-x-0 bottom-0">
+    <motion.div style={{ opacity, y }} className="absolute inset-x-0 bottom-0">
       <p className="hud text-white/60">
         Stage 0{index + 1} / 04 · Objective {stage.mag}
       </p>
@@ -80,7 +80,6 @@ export function ZoomJourney() {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   const introOpacity = useTransform(scrollYProgress, [0, 0.07], [1, 0]);
-  const introBlur = useTransform(scrollYProgress, [0, 0.07], ["blur(0px)", "blur(14px)"]);
   const introScale = useTransform(scrollYProgress, [0, 0.07], [1, 1.08]);
 
   useEffect(() => {
@@ -89,7 +88,7 @@ export function ZoomJourney() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const cells = buildTissue();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pointer = { x: -1e4, y: -1e4 };
     let w = 0;
@@ -98,25 +97,20 @@ export function ZoomJourney() {
     let p = scrollYProgress.get();
     const start = performance.now();
 
+    let vignette: CanvasGradient | null = null;
+    let inView = true;
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       w = r.width;
       h = r.height;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+      vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+      vignette.addColorStop(0, "rgba(5,6,7,0)");
+      vignette.addColorStop(1, "rgba(5,6,7,0.85)");
     };
 
-    const glow = (x: number, y: number, r: number, c: RGB, a: number) => {
-      if (r < 0.5 || a < 0.004) return;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, rgba(c, a));
-      g.addColorStop(0.45, rgba(c, a * 0.3));
-      g.addColorStop(1, rgba(c, 0));
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    };
+    const glow = (x: number, y: number, r: number, c: RGB, a: number) => drawGlow(ctx, x, y, r, c, a);
     const dot = (x: number, y: number, r: number, c: RGB, a: number) => {
       if (r < 0.3 || a < 0.004) return;
       ctx.fillStyle = rgba(c, a);
@@ -185,7 +179,7 @@ export function ZoomJourney() {
           const [cx, cy] = sx(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr);
           const cr = RC * (0.06 + rand(seed + 3) * 0.08) * z;
           if (!visible(cx, cy, cr * 3)) continue;
-          glow(cx, cy, cr * 2.6, RFP, 0.25 + b * 0.2);
+          if (cr > 2.5) glow(cx, cy, cr * 2.6, RFP, 0.25 + b * 0.2);
           dot(cx, cy, cr, RFP, 0.55 + b * 0.35);
         }
         if (!isTarget && wave > 0.65 && r > 3) dot(x, y, r * 0.08, AMBER, wave * 0.7);
@@ -284,11 +278,10 @@ export function ZoomJourney() {
 
       ctx.globalCompositeOperation = "source-over";
       // vignette like an eyepiece
-      const v = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
-      v.addColorStop(0, "rgba(5,6,7,0)");
-      v.addColorStop(1, "rgba(5,6,7,0.85)");
-      ctx.fillStyle = v;
-      ctx.fillRect(0, 0, w, h);
+      if (vignette) {
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, w, h);
+      }
 
       const mag = Math.round(4 * z);
       if (magRef.current) magRef.current.textContent = `×${mag.toLocaleString("en")}`;
@@ -299,8 +292,8 @@ export function ZoomJourney() {
     };
 
     const loop = (now: number) => {
-      draw(now);
       frame = requestAnimationFrame(loop);
+      if (inView && !document.hidden) draw(now);
     };
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
@@ -311,11 +304,16 @@ export function ZoomJourney() {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+    });
+    io.observe(canvas);
     window.addEventListener("pointermove", onMove, { passive: true });
     frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
+      io.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
   }, [scrollYProgress]);
@@ -338,7 +336,7 @@ export function ZoomJourney() {
 
         {/* opening title */}
         <motion.div
-          style={reduce ? undefined : { opacity: introOpacity, filter: introBlur, scale: introScale }}
+          style={reduce ? undefined : { opacity: introOpacity, scale: introScale }}
           className="pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-28 sm:px-8 lg:px-12 lg:pb-24"
         >
           <p className="hud text-gfp">BioSynMat Lab · Department of Chemistry · SRMIST, Chennai</p>

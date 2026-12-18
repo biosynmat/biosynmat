@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { drawGlow } from "@/components/specimen/glow";
 
 import type { MicrographVariant } from "@/lib/specimens";
 export type { MicrographVariant };
@@ -21,15 +22,7 @@ function rand(seed: number) {
 }
 
 function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c: RGB, a: number) {
-  if (r <= 0 || a <= 0.003) return;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, rgba(c, a));
-  g.addColorStop(0.4, rgba(c, a * 0.35));
-  g.addColorStop(1, rgba(c, 0));
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
+  drawGlow(ctx, x, y, r, c, a);
 }
 
 function ring(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c: RGB, a: number, w: number) {
@@ -288,7 +281,7 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const pointer: Pointer = { x: 0, y: 0, active: false };
     let w = 0;
     let h = 0;
@@ -320,9 +313,12 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
       ctx.globalCompositeOperation = "source-over";
     };
 
+    let lastDraw = 0;
     const loop = (now: number) => {
-      if (visible) draw(now);
       frame = requestAnimationFrame(loop);
+      if (!visible || document.hidden || now - lastDraw < 24) return;
+      lastDraw = now;
+      draw(now);
     };
 
     const onMove = (event: PointerEvent) => {
