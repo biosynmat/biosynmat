@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { HomePublicationsPreview } from "@/components/public/home-publications-preview";
-import { HomeVisitorCount } from "@/components/public/home-visitor-count";
 import { NewsFeed } from "@/components/public/news-feed";
 import { collaborationCountryCount } from "@/components/research/collaboration-map";
 import { Counter } from "@/components/specimen/counter";
@@ -142,7 +141,7 @@ export default function HomePage() {
               See our funding <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="mt-16 grid border-l border-t border-white/10 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-16 grid border-l border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {readouts.map((r, index) => (
               <Focus key={r.label} delay={index * 0.08} className="flex min-h-[17rem] flex-col justify-between border-b border-r border-white/10 p-6 sm:p-8">
                 <p className="hud text-white/55">
@@ -157,9 +156,6 @@ export default function HomePage() {
                 </div>
               </Focus>
             ))}
-            <Focus delay={0.32} className="flex min-h-[17rem] flex-col justify-end border-b border-r border-white/10 p-6 sm:p-8">
-              <HomeVisitorCount />
-            </Focus>
           </div>
         </Container>
       </section>
