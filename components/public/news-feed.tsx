@@ -60,7 +60,7 @@ export function NewsFeed({ limitCount }: NewsFeedProps) {
                   <span className="hidden lg:inline">{item.date || `0${index + 1}`}</span>
                   <span className="lg:hidden">0{index + 1}</span>
                 </span>
-                <span className="font-display text-3xl leading-[1.05] text-ink transition-transform duration-500 group-hover:translate-x-3 sm:text-4xl lg:text-5xl">
+                <span className="font-head text-3xl text-ink transition-transform duration-500 group-hover:translate-x-3 sm:text-4xl lg:text-5xl">
                   {item.title}
                 </span>
                 <span className="col-span-3 col-start-1 line-clamp-2 text-sm leading-relaxed text-slate-600 group-hover:text-ink lg:col-span-1 lg:col-start-3">

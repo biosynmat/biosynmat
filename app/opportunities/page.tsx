@@ -52,7 +52,7 @@ export default function OpportunitiesPage() {
       >
         <a
           href="mailto:ananyam@srmist.edu.in"
-          className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-400 to-cyan-300 px-7 py-4 text-sm font-semibold text-ink transition hover:shadow-[0_0_40px_rgba(94,234,212,0.6)]"
+          className="group inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3.5 text-sm font-medium text-white transition hover:bg-teal-300 hover:text-ink"
         >
           <Mail className="h-4 w-4" />
           Email ananyam@srmist.edu.in

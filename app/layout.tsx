@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Lora, Geist, Instrument_Serif } from "next/font/google";
+import { Lora, Geist, Anton, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SitePreloader } from "@/components/public/site-preloader";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { SiteMain } from "@/components/site-main";
 import { CustomCursor } from "@/components/fx/custom-cursor";
+import { SmoothScroll } from "@/components/fx/smooth-scroll";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
@@ -24,11 +25,15 @@ const bodyFont = Geist({
   variable: "--font-body",
 });
 
-const displayFont = Instrument_Serif({
+const displayFont = Anton({
   subsets: ["latin"],
   variable: "--font-display",
   weight: "400",
-  style: ["normal", "italic"],
+});
+
+const monoFont = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono-ui",
 });
 
 const siteUrl = getSiteUrl();
@@ -130,7 +135,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
       <body
-        className={`${headingFont.variable} ${bodyFont.variable} ${displayFont.variable} antialiased`}
+        className={`${headingFont.variable} ${bodyFont.variable} ${displayFont.variable} ${monoFont.variable} antialiased`}
       >
         <script
           // Skip the intro curtain on repeat page loads within a session, before first paint.
@@ -150,6 +155,7 @@ export default function RootLayout({
             <SiteFooter />
           </div>
         </QueryProvider>
+        <SmoothScroll />
         <CustomCursor />
         <Analytics />
       </body>

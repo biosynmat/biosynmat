@@ -159,7 +159,7 @@ export default function MeetPiPage() {
           <SectionHeading eyebrow="Biography" title="A chemist building" accent="synthetic life." />
           <Reveal className="space-y-5 text-lg leading-relaxed text-slate-700">
             {piDetails.bio.map((paragraph, index) => (
-              <p key={paragraph} className={index === 0 ? "font-display text-2xl leading-snug text-ink sm:text-3xl" : undefined}>
+              <p key={paragraph} className={index === 0 ? "font-head text-2xl text-ink sm:text-3xl" : undefined}>
                 {paragraph}
               </p>
             ))}

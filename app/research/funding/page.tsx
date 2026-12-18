@@ -32,7 +32,7 @@ export default function ResearchFundingPage() {
       >
         <Link
           href="/research"
-          className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5"
+          className="font-mono-ui inline-flex items-center gap-2 rounded-[4px] bg-ink px-4 py-3 text-[0.7rem] uppercase tracking-[0.08em] text-white transition hover:bg-teal-300 hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Research
@@ -49,7 +49,7 @@ export default function ResearchFundingPage() {
                 <article className="group grid gap-6 border-t border-ink/15 py-12 lg:grid-cols-[12rem_1fr_auto] lg:items-start lg:gap-12 lg:py-16">
                   <p className="font-display text-4xl text-teal-700 lg:text-5xl">{years ?? `0${index + 1}`}</p>
                   <div className="max-w-2xl">
-                    <h2 className="font-display text-3xl leading-tight text-ink sm:text-4xl">{title}</h2>
+                    <h2 className="font-head text-3xl text-ink sm:text-4xl">{title}</h2>
                     <p className="mt-4 text-base leading-relaxed text-slate-600">{item.details}</p>
                     <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
                       <Clock3 className="h-3.5 w-3.5" />

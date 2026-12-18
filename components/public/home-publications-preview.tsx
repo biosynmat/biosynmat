@@ -43,7 +43,7 @@ export function HomePublicationsPreview({ limitCount = 6 }: HomePublicationsPrev
           >
             <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-ink transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
             <span className="font-display text-2xl text-teal-700 transition-colors group-hover:text-glow">{item.year}</span>
-            <span className="font-display text-2xl leading-tight text-ink transition-all duration-500 group-hover:translate-x-3 group-hover:text-white sm:text-3xl">
+            <span className="font-head text-2xl text-ink transition-all duration-500 group-hover:translate-x-3 group-hover:text-white sm:text-3xl">
               {item.title}
             </span>
             <span className="col-span-3 col-start-1 line-clamp-2 text-sm text-slate-500 transition-colors group-hover:text-slate-300 lg:col-span-1 lg:col-start-3">

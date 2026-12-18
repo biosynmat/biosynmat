@@ -3,6 +3,7 @@
 @import "@uploadthing/react/styles.css" layer(base);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -51,7 +52,10 @@
   --font-display: var(--font-display);
   --color-ink: #06121a;
   --color-ink-2: #0b1f2a;
-  --color-paper: #f6f4ee;
+  --color-paper: #f2f2f0;
+  --color-haze: #e7e7e4;
+  --color-periwinkle: #c7d0f5;
+  --font-mono-ui: var(--font-mono-ui);
   --color-glow: #5eead4;
   --color-signal: #fb923c;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -98,13 +102,14 @@
 
 @layer base {
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f6f4ee;
+  background: #f2f2f0;
+  color: #0a0a0a;
   overflow-x: clip;
   font-family: var(--font-body), "Segoe UI", sans-serif;
   cursor: url("/cursors/arrowhead-rounded-outline.svg") 2 2, auto;
@@ -112,8 +117,8 @@ body {
 
 h1,
 h2 {
-  font-family: var(--font-heading), Georgia, serif;
-  letter-spacing: -0.01em;
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+  letter-spacing: -0.02em;
 }
 
 h3,
@@ -229,46 +234,72 @@ a {
 /* ---------- BioSynMat overhaul: shared visual language ---------- */
 
 ::selection {
-  background: #5eead4;
-  color: #06121a;
+  background: #0a0a0a;
+  color: #f2f2f0;
 }
 
 .font-display {
-  font-family: var(--font-display), var(--font-heading), Georgia, serif;
+  font-family: var(--font-display), "Impact", "Arial Narrow", sans-serif;
   font-weight: 400;
-  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.92;
+}
+
+/* The condensed display face has no italic: accents become a quieter second tone instead. */
+.font-display :is(em, i, .italic),
+.font-display.italic {
+  font-style: normal;
+}
+
+.font-mono-ui {
+  font-family: var(--font-mono-ui), ui-monospace, monospace;
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  gap: 0.55rem;
+  font-family: var(--font-mono-ui), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .eyebrow::before {
   content: "";
-  width: 1.75rem;
-  height: 1px;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
   background: currentColor;
-  opacity: 0.6;
 }
 
+/* Second tone for headline accents (formerly gradients). */
 .text-gradient {
-  background: linear-gradient(100deg, #5eead4 0%, #a7f3d0 35%, #fdba74 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: rgba(255, 255, 255, 0.42);
 }
 
 .text-gradient-dark {
-  background: linear-gradient(100deg, #0f766e 0%, #0e7490 50%, #c2410c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #a3a3a3;
+}
+
+.accent-wash {
+  background:
+    radial-gradient(120% 140% at 100% 100%, rgba(165, 180, 252, 0.55), transparent 60%),
+    radial-gradient(90% 120% at 0% 0%, rgba(153, 246, 228, 0.35), transparent 55%),
+    #ecedf1;
+}
+
+.tick-ruler {
+  background-image: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 6px);
+}
+
+.halftone-ring {
+  -webkit-mask-image: radial-gradient(circle, #000 1.1px, transparent 1.6px);
+  mask-image: radial-gradient(circle, #000 1.1px, transparent 1.6px);
+  -webkit-mask-size: 7px 7px;
+  mask-size: 7px 7px;
 }
 
 .grain::after {
@@ -632,4 +663,12 @@ a {
   .team-orb-ring {
     animation: none;
   }
+}
+
+/* Sans headline for long titles (publications, news, research themes). */
+.font-head {
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
