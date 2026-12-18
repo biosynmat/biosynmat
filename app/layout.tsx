@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Lora, Geist, Instrument_Serif } from "next/font/google";
-import "@uploadthing/react/styles.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SitePreloader } from "@/components/public/site-preloader";

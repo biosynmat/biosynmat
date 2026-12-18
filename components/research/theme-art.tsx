@@ -243,7 +243,7 @@ export function PrototissueArt({ className }: ArtProps) {
       const x = cx + col * r * 2 + (row % 2 === 0 ? 0 : r);
       const y = cy + row * r * 1.74;
       const dist = Math.hypot((x - cx) / 1.4, y - cy);
-      if (dist < 108) cells.push({ x, y, r: r - 1.5, d: dist });
+      if (dist < 98) cells.push({ x, y, r: r - 1.5, d: dist });
     }
   }
 
@@ -259,12 +259,12 @@ export function PrototissueArt({ className }: ArtProps) {
         ),
       )}
       {cells.map((c, i) => (
-        <g key={i} className="art-wave" style={{ animationDelay: `${(c.d / 108) * 1.6}s` }}>
+        <g key={i} className="art-wave" style={{ animationDelay: `${(c.d / 98) * 1.6}s` }}>
           <circle cx={c.x} cy={c.y} r={c.r} fill={`url(#${id}-lumen)`} stroke={TEAL} strokeOpacity="0.8" strokeWidth="1.4" />
           <circle cx={c.x} cy={c.y} r={c.r * 0.32} className="art-wave-core" fill={SIGNAL_SOFT} />
         </g>
       ))}
-      <text x="200" y="246" textAnchor="middle" fill="#cbd5e1" fontSize="10" letterSpacing="3" fontFamily="ui-sans-serif, system-ui">
+      <text x="200" y="252" textAnchor="middle" fill="#cbd5e1" fontSize="10" letterSpacing="3" fontFamily="ui-sans-serif, system-ui">
         COLLECTIVE BEHAVIOUR
       </text>
     </Frame>

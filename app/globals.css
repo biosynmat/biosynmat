@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* UploadThing ships a Tailwind v3 build; keep it in the base layer so it cannot override v4 utilities. */
+@import "@uploadthing/react/styles.css" layer(base);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -94,6 +96,7 @@
   box-sizing: border-box;
 }
 
+@layer base {
 html {
   scroll-behavior: smooth;
 }
@@ -135,7 +138,7 @@ a {
 ){
   cursor: pointer !important;
 }
-
+}
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;

@@ -63,7 +63,7 @@ export function SiteFooter() {
           </section>
 
           <section>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Explore</h2>
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Explore</h2>
             <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-1">
               {footerNavLinks.map((item) => (
                 <li key={item.href}>
@@ -79,7 +79,7 @@ export function SiteFooter() {
           </section>
 
           <section>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Contact</h2>
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Contact</h2>
             <div className="mt-5 space-y-3">
               <a
                 href={`mailto:${contact.email}`}
@@ -109,7 +109,7 @@ export function SiteFooter() {
           </section>
 
           <section>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Affiliation</h2>
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Affiliation</h2>
             <a
               href={contact.institutionUrl}
               target="_blank"
