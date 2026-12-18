@@ -6,6 +6,7 @@ import { Micrograph } from "@/components/specimen/micrograph";
 import { schemeVariant } from "@/lib/specimens";
 import { Container, Eyepiece, Focus, Tag } from "@/components/specimen/primitives";
 import { SpecimenHeader } from "@/components/specimen/specimen-header";
+import { Schematics } from "@/components/specimen/schematics";
 import { researchSchemes } from "@/lib/site-data";
 import { fundingItems } from "@/lib/funding";
 
@@ -96,6 +97,9 @@ export default function ResearchPage() {
                   </p>
                   <h2 className="display mt-6 text-6xl sm:text-7xl lg:text-[5.6rem]">{scheme.title}</h2>
                   <p className={`mt-8 max-w-xl text-lg leading-relaxed ${bright ? "text-void/70" : "text-white/65"}`}>{scheme.summary}</p>
+                </Focus>
+                <Focus className="mt-14">
+                  <Schematics schemeId={scheme.id} />
                 </Focus>
               </div>
             </Container>
