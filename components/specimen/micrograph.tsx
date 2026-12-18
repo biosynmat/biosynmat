@@ -285,6 +285,7 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Soft, glowing scenes don't need full resolution: big canvases render at fewer pixels.
     let dpr = 1;
+    let needsDraw = true;
     const lite = isLiteDevice();
     const pointer: Pointer = { x: 0, y: 0, active: false };
     let w = 0;
@@ -301,6 +302,8 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
       dpr = lite ? 0.7 : Math.min(window.devicePixelRatio || 1, 1) * (w * h > 360_000 ? 0.75 : w * h > 160_000 ? 0.9 : 1);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+      needsDraw = true;
+      if (visible) draw(performance.now());
     };
 
     const draw = (now: number) => {
@@ -322,11 +325,15 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
       if (!visible || document.hidden) return;
-      // ~30 fps at rest, ~12 fps while the page is scrolling (the scroll itself stays smooth)
-      // Hold still while the page scrolls (the scroll itself gets the frame budget);
-      // otherwise ~30 fps on desktop and ~20 fps on phones.
-      if (isScrolling(now)) return;
-      if (now - lastDraw < (lite ? 50 : 32)) return;
+      // A canvas that has never been drawn (or was just resized, which clears it) is drawn at once,
+      // so a specimen never shows up empty. After that: ~30 fps on desktop and ~20 fps on phones,
+      // slowing to ~8 fps on desktop and holding still on phones while the page scrolls.
+      if (!needsDraw) {
+        const scrolling = isScrolling(now);
+        if (lite && scrolling) return;
+        if (now - lastDraw < (scrolling ? 125 : lite ? 50 : 32)) return;
+      }
+      needsDraw = false;
       lastDraw = now;
       draw(now);
     };
@@ -344,9 +351,13 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    });
+    // start a little before it scrolls into view, so it is already alive when it appears
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+      },
+      { rootMargin: "300px 0px" },
+    );
     io.observe(canvas);
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
