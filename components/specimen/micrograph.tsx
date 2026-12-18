@@ -268,13 +268,18 @@ type MicrographProps = {
   /** Paint a dark background (otherwise transparent, for layering). */
   background?: boolean;
   label?: string;
+  /** Animate the specimen. Off by default: a single still frame is drawn. */
+  animated?: boolean;
 };
+
+/** The moment each scene is frozen at when it is shown as a still (membranes assembled, signals mid-flight). */
+const STILL_T = 8.5;
 
 /**
  * A live fluorescence micrograph: additive glowing stains on a dark field.
  * The cursor acts as an excitation laser; specimens respond to it.
  */
-export function Micrograph({ variant, className, speed = 1, background = true, label }: MicrographProps) {
+export function Micrograph({ variant, className, speed = 1, background = true, label, animated = false }: MicrographProps) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -282,7 +287,8 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Still images by default, which keeps scrolling smooth. Pass `animated` to bring the motion back.
+    const reduce = !animated || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Soft, glowing scenes don't need full resolution: big canvases render at fewer pixels.
     let dpr = 1;
     let needsDraw = true;
@@ -307,7 +313,7 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
     };
 
     const draw = (now: number) => {
-      const t = reduce ? 6 : ((now - start) / 1000) * speed;
+      const t = reduce ? STILL_T : ((now - start) / 1000) * speed;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = "source-over";
       if (background) {
@@ -372,7 +378,7 @@ export function Micrograph({ variant, className, speed = 1, background = true, l
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };
-  }, [variant, speed, background]);
+  }, [variant, speed, background, animated]);
 
   return <canvas ref={ref} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={cn("block h-full w-full", className)} />;
 }
