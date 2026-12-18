@@ -105,6 +105,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background: #f6f4ee;
+  overflow-x: clip;
   font-family: var(--font-body), "Segoe UI", sans-serif;
   cursor: url("/cursors/arrowhead-rounded-outline.svg") 2 2, auto;
 }
@@ -545,5 +546,90 @@ a {
   .art-spin-slow {
     animation: none !important;
     opacity: 1;
+  }
+}
+
+/* ---------- Custom cursor ---------- */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor body,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* ---------- Orbiting stats ---------- */
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-counter {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.orbit-spin {
+  animation: orbit-spin 60s linear infinite;
+}
+
+.orbit-spin .orbit-counter {
+  animation: orbit-counter 60s linear infinite;
+}
+
+.orbit-spin:hover,
+.orbit-spin:hover .orbit-counter {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-spin,
+  .orbit-spin .orbit-counter {
+    animation: none;
+  }
+}
+
+.hero-letter {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .hero-letter:hover {
+    transform: translateY(-0.08em) rotate(-4deg) !important;
+  }
+}
+
+/* ---------- Team orbs ---------- */
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+.team-orb {
+  animation: orb-float 6s ease-in-out infinite;
+}
+
+.team-orb-ring {
+  animation: art-spin 40s linear infinite;
+  transition: transform 0.6s ease;
+}
+
+.team-orb:hover .team-orb-ring {
+  animation-duration: 6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-orb,
+  .team-orb-ring {
+    animation: none;
   }
 }

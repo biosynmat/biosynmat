@@ -6,6 +6,7 @@ import { Container, SectionHeading } from "@/components/fx/container";
 import { Reveal, SplitWords } from "@/components/fx/reveal";
 import { ProtocellField } from "@/components/fx/protocell-field";
 import { Spotlight } from "@/components/fx/spotlight";
+import { JourneyPath } from "@/components/pi/journey-path";
 import { piDetails } from "@/lib/site-data";
 import { normalizeExternalUrl } from "@/lib/utils";
 
@@ -172,23 +173,9 @@ export default function MeetPiPage() {
         <div className="grid-lines absolute inset-0 -z-10 opacity-40" />
         <Container>
           <SectionHeading dark eyebrow="The journey" title="From Delhi to" accent="the protocell frontier." />
-          <ol className="relative mt-16 grid gap-10 md:grid-cols-4 md:gap-6">
-            <span
-              aria-hidden="true"
-              className="absolute left-0 right-0 top-[11px] hidden h-px bg-gradient-to-r from-teal-400 via-cyan-300 to-orange-300 md:block"
-            />
-            {journey.map((step, index) => (
-              <Reveal as="li" key={step.place} delay={index * 0.12} className="relative">
-                <span className="relative flex h-6 w-6 items-center justify-center">
-                  <span className="animate-pulse-ring absolute inset-0 rounded-full bg-teal-300/60" style={{ animationDelay: `${index * 0.4}s` }} />
-                  <span className="h-3 w-3 rounded-full bg-teal-300" />
-                </span>
-                <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-glow">{step.role}</p>
-                <h3 className="font-display mt-3 text-3xl leading-tight">{step.place}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">{step.text}</p>
-              </Reveal>
-            ))}
-          </ol>
+          <div className="mt-16">
+            <JourneyPath steps={journey} />
+          </div>
         </Container>
       </section>
 

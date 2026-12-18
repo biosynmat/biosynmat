@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SitePreloader } from "@/components/public/site-preloader";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { SiteMain } from "@/components/site-main";
+import { CustomCursor } from "@/components/fx/custom-cursor";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
@@ -149,6 +150,7 @@ export default function RootLayout({
             <SiteFooter />
           </div>
         </QueryProvider>
+        <CustomCursor />
         <Analytics />
       </body>
     </html>

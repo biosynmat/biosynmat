@@ -72,39 +72,56 @@ export function TeamMembersGrid() {
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((member) => (
+    <div className="grid justify-items-center gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((member, index) => (
         <article
           key={member.id}
-          className="group relative isolate aspect-[3/4] overflow-hidden rounded-[2rem] bg-ink shadow-[0_30px_60px_-30px_rgba(6,18,26,0.5)] transition duration-500 hover:-translate-y-1.5"
+          className="team-orb group relative flex w-full max-w-[20rem] flex-col items-center text-center"
+          style={{ animationDelay: `${-index * 1.3}s` }}
         >
-          {member.image ? (
-            <Image
-              src={member.image}
-              alt={`Portrait of ${member.name}`}
-              width={960}
-              height={1280}
-              className="h-full w-full object-cover object-center grayscale-[35%] transition duration-700 group-hover:scale-[1.06] group-hover:grayscale-0"
-            />
-          ) : (
-            <div className="h-full w-full bg-slate-200" />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-teal-500/0 to-orange-300/0 mix-blend-overlay transition duration-700 group-hover:from-teal-500/30 group-hover:to-orange-300/20" />
-          <div className="absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-glow">{member.role}</p>
-            <h3 className="font-display mt-1 text-4xl font-normal text-white">{member.name}</h3>
-            <SocialLinks
-              name={member.name}
-              linkedin={member.linkedin}
-              researchgate={member.researchgate}
-              orcid={member.orcid}
-              webofscience={member.webofscience}
-              scopus={member.scopus}
-              variant="light"
-              className="mt-3 opacity-80 transition group-hover:opacity-100"
-            />
+          <div className="relative aspect-square w-full">
+            {/* membrane of beads */}
+            <svg viewBox="0 0 200 200" aria-hidden="true" className="team-orb-ring absolute -inset-[7%] h-[114%] w-[114%]">
+              {Array.from({ length: 48 }, (_, i) => {
+                const a = (i / 48) * Math.PI * 2;
+                return (
+                  <circle
+                    key={i}
+                    cx={100 + Math.cos(a) * 94}
+                    cy={100 + Math.sin(a) * 94}
+                    r={i % 6 === 0 ? 2.6 : 1.8}
+                    fill={i % 6 === 0 ? "#fb923c" : "#14b8a6"}
+                    opacity={0.75}
+                  />
+                );
+              })}
+            </svg>
+            <div className="absolute inset-0 overflow-hidden rounded-full bg-ink shadow-[0_40px_80px_-30px_rgba(6,18,26,0.55)] ring-4 ring-white transition duration-700 group-hover:shadow-[0_40px_100px_-20px_rgba(20,184,166,0.6)]">
+              {member.image ? (
+                <Image
+                  src={member.image}
+                  alt={`Portrait of ${member.name}`}
+                  width={640}
+                  height={640}
+                  className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-110"
+                />
+              ) : (
+                <div className="h-full w-full bg-slate-200" />
+              )}
+              <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-teal-500/0 to-orange-300/0 mix-blend-overlay transition duration-700 group-hover:from-teal-500/35 group-hover:to-orange-300/25" />
+            </div>
           </div>
+          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">{member.role}</p>
+          <h3 className="font-display mt-1 text-4xl font-normal text-ink">{member.name}</h3>
+          <SocialLinks
+            name={member.name}
+            linkedin={member.linkedin}
+            researchgate={member.researchgate}
+            orcid={member.orcid}
+            webofscience={member.webofscience}
+            scopus={member.scopus}
+            className="mt-4 justify-center"
+          />
         </article>
       ))}
     </div>
