@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { useRef, type ReactNode } from "react";
 import type React from "react";
 import { cn } from "@/lib/utils";
+import { useLiteDevice } from "@/lib/device";
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("mx-auto w-full max-w-[96rem] px-5 sm:px-8 lg:px-12", className)}>{children}</div>;
@@ -50,8 +51,9 @@ function FocusLine({ progress, index, total, children, className }: { progress: 
 
 /** Lines that come into focus one after another as you scroll, like turning the fine-focus knob. */
 export function FocusLines({ lines, className }: { lines: { content: ReactNode; className?: string }[]; className?: string }) {
+  const lite = useLiteDevice();
   const ref = useRef<HTMLDivElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() || lite;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 55%"] });
   return (
     <div ref={ref} className={className}>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { SvgAutoPause } from "@/components/specimen/svg-autopause";
 
 /*
  * The lab's scheme diagrams, redrawn as glowing, animated schematics.
@@ -28,8 +29,10 @@ function Frame({ children, label, id, box }: { children: ReactNode; label: strin
   return (
     <figure className="mx-auto w-full max-w-[30rem]">
       <div className="relative aspect-square">
-        <div className="absolute inset-0 overflow-hidden rounded-full bg-void">
-          <svg viewBox={`${vx} ${vy} ${side} ${side}`} role="img" aria-label={label} className="block h-full w-full">
+        <SvgAutoPause className="absolute inset-0 overflow-hidden rounded-full bg-void">
+          {/* static grid and vignette live outside the animated SVG so its ticks repaint less */}
+          <div aria-hidden="true" className="graticule-dark absolute inset-0 opacity-60" />
+          <svg viewBox={`${vx} ${vy} ${side} ${side}`} role="img" aria-label={label} className="relative block h-full w-full">
             <defs>
               <pattern id={`${id}-grid`} width="20" height="20" patternUnits="userSpaceOnUse">
                 <path d="M20 0H0V20" fill="none" stroke={BONE} strokeOpacity="0.05" />
@@ -42,11 +45,10 @@ function Frame({ children, label, id, box }: { children: ReactNode; label: strin
                 <path d="M0 0L10 5L0 10z" fill={BONE} />
               </marker>
             </defs>
-            <rect x={vx} y={vy} width={side} height={side} fill={`url(#${id}-grid)`} />
             {children}
-            <rect x={vx} y={vy} width={side} height={side} fill={`url(#${id}-vig)`} />
           </svg>
-        </div>
+          <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(circle, rgba(5,6,7,0) 70%, rgba(5,6,7,0.6) 100%)" }} />
+        </SvgAutoPause>
         <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute -inset-[4%] h-[108%] w-[108%]">
           <circle cx="100" cy="100" r="96.5" fill="none" stroke="currentColor" strokeWidth="0.35" />
           {TICKS.map((t, i) => (

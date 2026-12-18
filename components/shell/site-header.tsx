@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { contact, specimenFor, specimens } from "@/lib/specimens";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ function SlideBox({ onClose, pathname }: { onClose: () => void; pathname: string
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { delay: 0.25, duration: 0.3 } }}
     >
-      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pb-10 pt-24 sm:px-8">
+      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pb-10 pt-36 sm:px-8 lg:pt-24">
         <div className="hud flex flex-wrap items-end justify-between gap-4 text-white/55">
           <p>
             Slide box · {specimens.length} specimens
@@ -115,6 +115,14 @@ export function SiteHeader() {
   const [prev, setPrev] = useState(pathname);
   const isAdmin = pathname.startsWith("/admin");
   const current = specimenFor(pathname);
+  const mobileNav = useRef<HTMLElement | null>(null);
+
+  // keep the current page's pill in view in the swipeable mobile row
+  useEffect(() => {
+    const nav = mobileNav.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && active) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  }, [pathname]);
 
   if (prev !== pathname) {
     setPrev(pathname);
@@ -150,7 +158,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[85] text-white mix-blend-difference">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[85] hidden text-white mix-blend-difference lg:block">
         <div className="flex items-start justify-between px-5 pt-5 sm:px-8 lg:px-12">
           <Link href="/" aria-label="BioSynMat home" className="pointer-events-auto flex items-center gap-3" data-cursor="Home">
             <Wordmark />
@@ -189,23 +197,49 @@ export function SiteHeader() {
               })}
           </nav>
 
+        </div>
+      </header>
+
+      {/* Mobile and tablet: a solid bar with the logo, a menu button and a swipeable row of links */}
+      <header className="fixed inset-x-0 top-0 z-[85] border-b border-white/10 bg-void/95 pt-[env(safe-area-inset-top)] text-bone lg:hidden">
+        <div className="flex h-14 items-center justify-between px-5 sm:px-8">
+          <Link href="/" aria-label="BioSynMat home" className="flex items-center">
+            <Wordmark className="text-[1.6rem]" />
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="slide-box"
-            aria-label={open ? "Close the slide box" : "Open the slide box navigation"}
-            data-cursor={open ? "Close" : "Open"}
-            className="hud pointer-events-auto flex items-center gap-3 pt-1.5 text-white lg:hidden"
+            aria-label={open ? "Close the menu" : "Open the menu"}
+            className="hud flex h-10 items-center gap-3 rounded-full border border-white/25 px-4 text-bone"
           >
-            <span className="relative block h-4 w-7" aria-hidden="true">
-              <span className={cn("absolute left-0 h-[3px] w-7 border border-white transition-all duration-500", open ? "top-[7px] rotate-45" : "top-0")} />
-              <span className={cn("absolute left-0 top-[7px] h-[3px] w-7 border border-white transition-all duration-300", open ? "opacity-0" : "")} />
-              <span className={cn("absolute left-0 h-[3px] w-7 border border-white transition-all duration-500", open ? "top-[7px] -rotate-45" : "top-[14px]")} />
+            <span className="relative block h-3 w-5" aria-hidden="true">
+              <span className={cn("absolute left-0 h-px w-5 bg-bone transition-all duration-300", open ? "top-1.5 rotate-45" : "top-0")} />
+              <span className={cn("absolute left-0 top-1.5 h-px w-5 bg-bone transition-opacity duration-200", open ? "opacity-0" : "")} />
+              <span className={cn("absolute left-0 h-px w-5 bg-bone transition-all duration-300", open ? "top-1.5 -rotate-45" : "top-3")} />
             </span>
-            {open ? "Close" : `Slides (${String(specimens.length).padStart(2, "0")})`}
+            {open ? "Close" : "Menu"}
           </button>
         </div>
+        <nav ref={mobileNav} aria-label="Main" className="no-scrollbar flex gap-1.5 overflow-x-auto px-5 pb-3 sm:px-8">
+          {specimens.map((item) => {
+            const active = item.href === current.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "hud shrink-0 rounded-full border px-3.5 py-2 transition-colors",
+                  active ? "border-gfp bg-gfp text-void" : "border-white/15 text-white/80 active:bg-white/10",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
       </header>
 
       <AnimatePresence>{open ? <SlideBox onClose={() => setOpen(false)} pathname={pathname} /> : null}</AnimatePresence>

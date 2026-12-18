@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Micrograph, schemeVariant } from "@/components/specimen/micrograph";
 import { Eyepiece } from "@/components/specimen/primitives";
@@ -12,13 +10,9 @@ type Scheme = { id: string; title: string; summary: string };
 
 
 function Plate({ scheme, index }: { scheme: Scheme; index: number }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [index % 2 ? 120 : 40, index % 2 ? -120 : -40]);
-
+  // No scroll parallax here: moving four live canvases every scroll frame cost smoothness.
   return (
-    <motion.div ref={ref} style={reduce ? undefined : { y }} className={cn("relative", index % 2 ? "lg:mt-56" : "")}>
+    <div className={cn("relative", index % 2 ? "lg:mt-56" : "")}>
       <Link href={`/research#${scheme.id}`} data-cursor="Examine" className="group block">
         <div>
           <Eyepiece className="w-full transition duration-700 group-hover:scale-[1.03]">
@@ -37,7 +31,7 @@ function Plate({ scheme, index }: { scheme: Scheme; index: number }) {
           </div>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }
 
