@@ -96,22 +96,18 @@ export function HomeVisitorCount() {
   }
 
   return (
-    <div className="mt-8 inline-flex items-center gap-4 rounded-[1.35rem] border border-white/70 bg-white/80 px-4 py-3 shadow-[0_18px_45px_rgba(15,23,42,0.10)] backdrop-blur sm:px-5">
-      <div className="flex size-11 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-lg shadow-slate-950/15">
-        <Eye className="size-5" aria-hidden="true" />
+    <div className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-1.5 pr-5 text-white backdrop-blur-md">
+      <div className="relative flex size-9 items-center justify-center rounded-full bg-teal-400 text-ink">
+        <span className="animate-pulse-ring absolute inset-0 rounded-full bg-teal-300" aria-hidden="true" />
+        <Eye className="relative size-4" aria-hidden="true" />
       </div>
-      <div className="min-w-0">
-        <div className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-          Live Counter
-        </div>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="font-sans text-3xl font-semibold tabular-nums leading-none text-slate-950 sm:text-4xl">
-            {formatCount(displayCount)}
-          </span>
-          <span className="text-sm font-medium text-slate-600">
-            homepage visitors
-          </span>
-        </div>
+      <div className="flex items-baseline gap-2">
+        <span className="font-sans text-xl font-semibold tabular-nums leading-none">
+          {formatCount(displayCount)}
+        </span>
+        <span className="text-xs font-medium uppercase tracking-[0.16em] text-white/60">
+          homepage visitors
+        </span>
       </div>
     </div>
   );

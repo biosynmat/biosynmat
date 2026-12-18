@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Lora, Source_Sans_3, Geist } from "next/font/google";
+import { Lora, Geist, Instrument_Serif } from "next/font/google";
 import "@uploadthing/react/styles.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SitePreloader } from "@/components/public/site-preloader";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { SiteMain } from "@/components/site-main";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
@@ -18,10 +19,16 @@ const headingFont = Lora({
   weight: ["500", "600", "700"],
 });
 
-const bodyFont = Source_Sans_3({
+const bodyFont = Geist({
   subsets: ["latin"],
   variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+});
+
+const displayFont = Instrument_Serif({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 const siteUrl = getSiteUrl();
@@ -121,10 +128,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)}>
+    <html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
       <body
-        className={`${headingFont.variable} ${bodyFont.variable} antialiased`}
+        className={`${headingFont.variable} ${bodyFont.variable} ${displayFont.variable} antialiased`}
       >
+        <script
+          // Skip the intro curtain on repeat page loads within a session, before first paint.
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("biosynmat-intro-seen")==="1")document.documentElement.classList.add("intro-seen")}catch(e){}`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -133,9 +146,7 @@ export default function RootLayout({
           <SitePreloader />
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1 flex justify-center">
-              <div className="w-full max-w-7xl">{children}</div>
-            </main>
+            <SiteMain>{children}</SiteMain>
             <SiteFooter />
           </div>
         </QueryProvider>

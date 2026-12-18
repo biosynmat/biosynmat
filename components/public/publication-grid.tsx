@@ -48,7 +48,7 @@ export function PublicationGrid({ items }: PublicationGridProps) {
   return (
     <>
       {slideshowItems.length > 0 ? (
-        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <section className="mb-10 rounded-[2rem] border border-slate-200 bg-white p-3 shadow-[0_40px_80px_-40px_rgba(6,18,26,0.35)] sm:p-4">
           <div className="relative h-[360px] overflow-hidden rounded-xl border border-slate-200 bg-white sm:h-[460px]">
             {slideshowItems.map((item, index) => (
               <button
@@ -99,23 +99,23 @@ export function PublicationGrid({ items }: PublicationGridProps) {
         {items.map((item) => (
           <article
             key={item.id}
-            className="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300 hover:bg-white"
+            className="flex flex-col rounded-[1.75rem] border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-teal-400 hover:shadow-[0_30px_60px_-30px_rgba(15,118,110,0.4)]"
           >
             <div
               className={`mb-3 h-2 rounded-full bg-gradient-to-r ${item.coverTone}`}
               aria-hidden
             />
-            <h3 className="text-lg font-semibold leading-tight text-slate-900">
+            <h3 className="font-display text-2xl leading-tight text-ink">
               {item.title}
             </h3>
             <p className="mt-2 text-sm text-slate-700">{item.authors}</p>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mb-5 mt-1 text-sm text-slate-500">
               {item.venue ? `${item.venue} • ${item.year}` : String(item.year)}
             </p>
             <button
               type="button"
               onClick={() => setSelectedId(item.id)}
-              className="mt-4 inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="mt-auto inline-flex w-fit items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white"
             >
               View More
             </button>

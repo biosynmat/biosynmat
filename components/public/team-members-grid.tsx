@@ -76,7 +76,7 @@ export function TeamMembersGrid() {
       {items.map((member) => (
         <article
           key={member.id}
-          className="group relative isolate aspect-[3/4] overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-100 shadow-sm"
+          className="group relative isolate aspect-[3/4] overflow-hidden rounded-[2rem] bg-ink shadow-[0_30px_60px_-30px_rgba(6,18,26,0.5)] transition duration-500 hover:-translate-y-1.5"
         >
           {member.image ? (
             <Image
@@ -84,15 +84,16 @@ export function TeamMembersGrid() {
               alt={`Portrait of ${member.name}`}
               width={960}
               height={1280}
-              className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover object-center grayscale-[35%] transition duration-700 group-hover:scale-[1.06] group-hover:grayscale-0"
             />
           ) : (
             <div className="h-full w-full bg-slate-200" />
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
-          <div className="absolute inset-x-4 bottom-4 rounded-[1.5rem] border border-white/15 bg-black/50 px-5 py-4 backdrop-blur-md sm:inset-x-5 sm:bottom-5">
-            <h3 className="text-3xl font-semibold text-white">{member.name}</h3>
-            <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-white/75 sm:text-sm">{member.role}</p>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-teal-500/0 to-orange-300/0 mix-blend-overlay transition duration-700 group-hover:from-teal-500/30 group-hover:to-orange-300/20" />
+          <div className="absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-glow">{member.role}</p>
+            <h3 className="font-display mt-1 text-4xl font-normal text-white">{member.name}</h3>
             <SocialLinks
               name={member.name}
               linkedin={member.linkedin}
@@ -101,7 +102,7 @@ export function TeamMembersGrid() {
               webofscience={member.webofscience}
               scopus={member.scopus}
               variant="light"
-              className="mt-2"
+              className="mt-3 opacity-80 transition group-hover:opacity-100"
             />
           </div>
         </article>

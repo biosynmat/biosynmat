@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SectionCard } from "@/components/ui/section-card";
+import { ArrowRight } from "lucide-react";
 import { SocialLinks } from "@/components/ui/social-links";
 import { TeamMembersGrid } from "@/components/public/team-members-grid";
+import { PageHero } from "@/components/fx/page-hero";
+import { Container, SectionHeading } from "@/components/fx/container";
+import { Reveal } from "@/components/fx/reveal";
 import { piDetails } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -23,67 +26,87 @@ export const metadata: Metadata = {
 
 export default function TeamPage() {
   return (
-    <div className="px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <h1 className="mb-6 text-4xl font-semibold text-slate-900">Team</h1>
+    <>
+      <PageHero
+        eyebrow="Team"
+        title="The people behind"
+        accent="the protocells."
+        description="Chemists and materials scientists working together to build life-like matter at SRMIST."
+      />
 
-      <SectionCard className="mb-10">
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-teal-800">
-          Principal Investigator
-        </p>
-        <div className="grid gap-6 sm:grid-cols-[240px_1fr] sm:items-center">
-          <Image
-            src={piDetails.image}
-            alt={`Portrait of ${piDetails.name}`}
-            width={240}
-            height={280}
-            className="w-full max-w-[240px] rounded-2xl border border-slate-200 bg-slate-50 object-cover"
-          />
-          <div>
-            <h2 className="text-2xl font-semibold text-slate-900">
-              {piDetails.name}
-            </h2>
-            <p className="mt-1 text-slate-600">{piDetails.title}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2.5">
-              <SocialLinks
-                name={piDetails.name}
-                linkedin={piDetails.linkedin}
-                researchgate={piDetails.researchgate}
-                orcid={piDetails.orcid}
-                webofscience={piDetails.webofscience}
-                scopus={piDetails.scopus}
-              />
-              <Link
-                href="/meet-ananya-mishra"
-                className="teal-link inline-flex items-center rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold transition hover:bg-teal-800"
-              >
-                Know More
-              </Link>
+      {/* PI */}
+      <section className="bg-paper py-20 sm:py-24">
+        <Container>
+          <Reveal>
+            <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 sm:p-10 md:grid-cols-[280px_1fr]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
+                <Image
+                  src={piDetails.image}
+                  alt={`Portrait of ${piDetails.name}`}
+                  fill
+                  sizes="280px"
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                <p className="eyebrow text-teal-700">Principal Investigator</p>
+                <h2 className="font-display mt-4 text-5xl leading-none text-ink sm:text-6xl">{piDetails.name}</h2>
+                <p className="mt-4 text-lg text-slate-600">{piDetails.title}</p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <SocialLinks
+                    name={piDetails.name}
+                    linkedin={piDetails.linkedin}
+                    researchgate={piDetails.researchgate}
+                    orcid={piDetails.orcid}
+                    webofscience={piDetails.webofscience}
+                    scopus={piDetails.scopus}
+                  />
+                  <Link
+                    href="/meet-ananya-mishra"
+                    className="group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
+                  >
+                    Know more
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </SectionCard>
+          </Reveal>
+        </Container>
+      </section>
 
-      <SectionCard className="mb-10">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-teal-800">
-          Meet the Team
-        </p>
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2 sm:p-3">
-          <Image
-            src="/team/group.jpeg"
-            alt="BioSynMat lab group photo"
-            width={2400}
-            height={1661}
-            className="h-auto w-full rounded-xl object-cover"
-          />
-        </div>
-      </SectionCard>
+      {/* Group photo */}
+      <section className="bg-paper pb-20 sm:pb-24">
+        <Container>
+          <Reveal>
+            <figure className="group relative overflow-hidden rounded-[2rem]">
+              <Image
+                src="/team/group.jpeg"
+                alt="BioSynMat lab group photo"
+                width={2400}
+                height={1661}
+                sizes="(min-width: 1280px) 80rem, 100vw"
+                className="h-auto w-full object-cover transition duration-[1.5s] group-hover:scale-[1.03]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
+              <figcaption className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10">
+                <p className="eyebrow text-glow">Meet the team</p>
+                <p className="font-display mt-2 text-4xl text-white sm:text-6xl">
+                  Team <em className="text-gradient">BioSynMat</em>
+                </p>
+              </figcaption>
+            </figure>
+          </Reveal>
+        </Container>
+      </section>
 
-      <SectionCard>
-        <p className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-teal-800">
-          Team
-        </p>
-        <TeamMembersGrid />
-      </SectionCard>
-    </div>
+      {/* Members */}
+      <section className="bg-white py-20 sm:py-24">
+        <Container>
+          <SectionHeading eyebrow="Researchers" title="Our" accent="researchers." className="mb-12" />
+          <TeamMembersGrid />
+        </Container>
+      </section>
+    </>
   );
 }

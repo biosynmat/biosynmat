@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GroupPublicationsFeed } from "@/components/public/group-publications-feed";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHero } from "@/components/fx/page-hero";
+import { Container } from "@/components/fx/container";
 
 export const metadata: Metadata = {
   title: "Publications",
@@ -14,12 +15,18 @@ export const metadata: Metadata = {
 
 export default function PublicationsPage() {
   return (
-    <div className="px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <PageHeader
-        title="Publications"
-      description="Explore selected publications from the BioSynMat group and access publication links directly."
+    <>
+      <PageHero
+        eyebrow="Publications"
+        title="Our work,"
+        accent="in print."
+        description="Explore selected publications from the BioSynMat group and access publication links directly."
       />
-      <GroupPublicationsFeed />
-    </div>
+      <section className="bg-paper py-16 sm:py-24">
+        <Container>
+          <GroupPublicationsFeed />
+        </Container>
+      </section>
+    </>
   );
 }

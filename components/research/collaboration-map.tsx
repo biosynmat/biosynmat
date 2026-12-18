@@ -64,6 +64,8 @@ const cityMarkers = [
   { name: "Bangkok", coordinates: [100.5018, 13.7563] as [number, number] },
 ] as const;
 
+export const collaborationCountryCount = locations.length;
+
 const topology = worldData as unknown as Topology;
 const countries = feature(
   topology,
@@ -85,8 +87,8 @@ export function CollaborationMap() {
   const [hoveredLocation, setHoveredLocation] = useState<(typeof locations)[number] | null>(null);
 
   return (
-    <section className="mb-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div className="relative min-h-[360px] overflow-hidden bg-slate-950">
+    <section className="overflow-hidden rounded-[2rem] bg-ink shadow-[0_40px_80px_-40px_rgba(6,18,26,0.6)]">
+      <div className="relative min-h-[360px] overflow-hidden bg-ink">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(13,148,136,0.22),transparent_35%),radial-gradient(circle_at_80%_70%,rgba(14,116,144,0.2),transparent_35%)]" />
         <div className="relative">
           <div className="flex items-start gap-3 px-5 pt-5 text-white sm:px-8 sm:pt-8">
@@ -151,8 +153,8 @@ export function CollaborationMap() {
                     >
                       <path
                         d="M0 0C-5 0-9 4-9 9C-9 15.6 0 24 0 24S9 15.6 9 9C9 4 5 0 0 0Z"
-                        fill="#ef4444"
-                        stroke="#fef2f2"
+                        fill="#fb923c"
+                        stroke="#fff7ed"
                         strokeWidth="1.2"
                         transform="translate(0 -24)"
                       />

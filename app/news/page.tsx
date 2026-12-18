@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Newspaper } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHero } from "@/components/fx/page-hero";
+import { Container } from "@/components/fx/container";
 import { NewsFeed } from "@/components/public/news-feed";
 
 export const metadata: Metadata = {
@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 
 export default function NewsPage() {
   return (
-    <div className="px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <PageHeader
-        title="News"
-        description="Latest updates from BioSynMat."
-        icon={Newspaper}
-      />
-      <NewsFeed />
-    </div>
+    <>
+      <PageHero eyebrow="News" title="Latest from" accent="the lab." description="Latest updates from BioSynMat." />
+      <section className="bg-paper py-16 sm:py-24">
+        <Container>
+          <NewsFeed />
+        </Container>
+      </section>
+    </>
   );
 }
