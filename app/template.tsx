@@ -38,8 +38,8 @@ export default function Template({ children }: { children: ReactNode }) {
         />
       )}
       <motion.div
-        initial={{ filter: "blur(18px)", scale: 1.04 }}
-        animate={{ filter: "blur(0px)", scale: 1 }}
+        initial={{ opacity: 0.4, scale: 1.02 }}
+        animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
         onAnimationComplete={() => {
           // leave no filter/transform behind: it would break position: sticky and fixed children

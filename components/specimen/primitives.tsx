@@ -26,8 +26,8 @@ export function Focus({
   return (
     <Tag
       className={className}
-      initial={reduce ? false : { opacity: 0, filter: "blur(8px)", y: 24 }}
-      whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-8% 0px" }}
       transition={{ duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] }}
     >

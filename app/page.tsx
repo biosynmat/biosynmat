@@ -60,7 +60,7 @@ export default function HomePage() {
             ]}
           />
           <div className="mt-24 grid gap-10 border-t border-void/15 pt-10 md:grid-cols-[1fr_1.2fr]">
-            <p className="hud text-void/55">Note 01 · Our mission</p>
+            <p className="hud text-void/55">Our mission</p>
             <Focus>
               <p className="text-xl leading-relaxed text-void/75 sm:text-2xl">
                 Our work bridges chemistry, materials science and biology to understand and engineer protocells as minimal

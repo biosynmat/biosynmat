@@ -89,7 +89,7 @@ export function ZoomJourney() {
     if (!ctx) return;
     const cells = buildTissue();
     // Quality steps down automatically on slower machines (see the loop below).
-    const dprSteps = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.8, 0.65].filter((v, i, a) => a.indexOf(v) === i && v <= a[0]);
+    const dprSteps = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.85, 0.7, 0.6].filter((v, i, a) => a.indexOf(v) === i && v <= a[0]);
     let dprIndex = 0;
     let dpr = dprSteps[0];
     // Pre-rendered sprites: one bitmap per protocell and one per cargo droplet, so the
@@ -156,7 +156,6 @@ export function ZoomJourney() {
     let p = scrollYProgress.get();
     const start = performance.now();
 
-    let vignette: CanvasGradient | null = null;
     let inView = true;
     const resize = () => {
       const r = canvas.getBoundingClientRect();
@@ -166,9 +165,6 @@ export function ZoomJourney() {
       canvas.height = Math.round(h * dpr);
       cellSpriteR = 0;
       layerKey = "";
-      vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
-      vignette.addColorStop(0, "rgba(5,6,7,0)");
-      vignette.addColorStop(1, "rgba(5,6,7,0.85)");
     };
 
     const glow = (x: number, y: number, r: number, c: RGB, a: number) => drawGlow(ctx, x, y, r, c, a);
@@ -236,7 +232,7 @@ export function ZoomJourney() {
             ctx.drawImage(cellSprite, x - pad, y - pad, pad * 2, pad * 2);
             ctx.globalAlpha = 1;
           }
-        } else if (r < 900) glow(x, y, r * 1.1, GFP, (0.05 + b * 0.1) * (isTarget ? 1 - beadMix * 0.6 : 1));
+        } else if (r < 320 || isTarget && r < 900) glow(x, y, r * 1.1, GFP, (0.05 + b * 0.1) * (isTarget ? 1 - beadMix * 0.6 : 1));
         const ringAlpha = (0.25 + b * 0.55) * (isTarget ? 1 - beadMix : 1);
         if (ringAlpha > 0.01 && r < 4000 && (isTarget || r >= 160)) {
           ctx.strokeStyle = rgba(GFP, ringAlpha);
@@ -253,7 +249,7 @@ export function ZoomJourney() {
           const rr = RC * 0.55 * Math.sqrt(rand(seed + 2));
           const [cx, cy] = sx(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr);
           const cr = RC * (0.06 + rand(seed + 3) * 0.08) * z;
-          if (!visible(cx, cy, cr * 3)) continue;
+          if (cr > 420 || !visible(cx, cy, cr * 3)) continue;
           if (cr < 40) {
             const sr = cr * 2.6;
             ctx.globalAlpha = Math.min(1, 0.55 + b * 0.35);
@@ -278,7 +274,9 @@ export function ZoomJourney() {
           const r = BEAD_R * z;
           if (!visible(x, y, r * 3)) continue;
           const deep = i === 0 ? 1 - smooth(120, 400, z) * 0.85 : 1;
-          glow(x, y, r * 2.6, DAPI, 0.3 * beadMix * deep);
+          // big beads: a tighter halo keeps the overdraw (and the lag) down
+          if (r < 60) glow(x, y, r * 2.6, DAPI, 0.3 * beadMix * deep);
+          else if (r < 700) glow(x, y, r * 1.6, DAPI, 0.42 * beadMix * deep);
           dot(x, y, r, DAPI, 0.85 * beadMix * (1 - smooth(260, 700, z) * (i === 0 ? 0.75 : 0)));
           if (r > 6) dot(x - r * 0.35, y - r * 0.35, r * 0.3, [225, 232, 255], 0.45 * beadMix * (i === 0 ? 1 - smooth(200, 500, z) : 1));
         }
@@ -310,47 +308,83 @@ export function ZoomJourney() {
       if (fib > 0.01) {
         const [x0, y0] = sx(Math.cos(THETA0) * RC, Math.sin(THETA0) * RC);
         const R0 = BEAD_R * z;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(x0, y0, R0, 0, Math.PI * 2);
-        ctx.clip();
-        glow(x0, y0, R0 * 1.1, DAPI, 0.12 * fib);
+        // No clipping mask: each strand is cut to its chord of the particle instead.
+        glow(x0, y0, R0, DAPI, 0.12 * fib);
+        // Strands are batched into one path per colour and culled to the screen, so the
+        // deepest zoom costs a handful of strokes instead of dozens of long off-screen paths.
         const strands = 16;
-        for (let s = 0; s < strands; s++) {
-          const ang = rand(s + 40) * Math.PI;
-          const off = (rand(s + 80) - 0.5) * 1.7 * R0;
-          const ux = Math.cos(ang);
-          const uy = Math.sin(ang);
-          const px = -uy;
-          const py = ux;
-          const amp = R0 * 0.025;
-          const col = s % 3 === 0 ? GFP : DAPI;
-          for (let strand = 0; strand < 2; strand++) {
-            ctx.beginPath();
-            for (let k = 0; k <= 80; k++) {
-              const l = (k / 80 - 0.5) * 2.2 * R0;
-              const phase = l / (R0 * 0.06) + t * 1.5 + strand * Math.PI;
-              const x = x0 + ux * l + px * (off + Math.sin(phase) * amp);
-              const y = y0 + uy * l + py * (off + Math.sin(phase) * amp);
-              if (k === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+        const margin = 40;
+        const inside = (x: number, y: number) => x > -margin && y > -margin && x < w + margin && y < h + margin;
+        const lw = Math.min(14, Math.max(1, R0 * 0.006));
+        const dotR = R0 * 0.012;
+        for (const col of [GFP, DAPI]) {
+          ctx.beginPath();
+          const dots: number[] = [];
+          for (let s = 0; s < strands; s++) {
+            if ((s % 3 === 0) !== (col === GFP)) continue;
+            const ang = rand(s + 40) * Math.PI;
+            const off = (rand(s + 80) - 0.5) * 1.7 * R0;
+            const ux = Math.cos(ang);
+            const uy = Math.sin(ang);
+            const px = -uy;
+            const py = ux;
+            const amp = R0 * 0.025;
+            const half = Math.sqrt(Math.max(0, R0 * R0 - (Math.abs(off) + amp) ** 2));
+            if (half < 1) continue;
+            for (let strand = 0; strand < 2; strand++) {
+              let pen = false;
+              let prevIn = false;
+              let lx = 0;
+              let ly = 0;
+              for (let k = 0; k <= 80; k++) {
+                const l = (k / 80 - 0.5) * 2 * half;
+                const phase = l / (R0 * 0.06) + t * 1.5 + strand * Math.PI;
+                const x = x0 + ux * l + px * (off + Math.sin(phase) * amp);
+                const y = y0 + uy * l + py * (off + Math.sin(phase) * amp);
+                const isIn = inside(x, y);
+                if (k > 0 && (isIn || prevIn)) {
+                  if (!pen) ctx.moveTo(lx, ly);
+                  ctx.lineTo(x, y);
+                  pen = true;
+                } else pen = false;
+                prevIn = isIn;
+                lx = x;
+                ly = y;
+              }
             }
-            ctx.strokeStyle = rgba(col, 0.55 * fib);
-            ctx.lineWidth = Math.max(1, R0 * 0.006);
-            ctx.stroke();
+            for (let k = 0; k < 18; k++) {
+              const l = ((k / 18 + t * 0.02 * (s % 2 ? 1 : -1)) % 1 - 0.5) * 2.2 * R0;
+              if (Math.abs(l) > half - dotR) continue;
+              const x = x0 + ux * l + px * off;
+              const y = y0 + uy * l + py * off;
+              if (inside(x, y)) dots.push(x, y);
+            }
           }
-          for (let k = 0; k < 18; k++) {
-            const l = ((k / 18 + t * 0.02 * (s % 2 ? 1 : -1)) % 1 - 0.5) * 2.2 * R0;
-            dot(x0 + ux * l + px * off, y0 + uy * l + py * off, R0 * 0.012, col, 0.9 * fib);
+          ctx.strokeStyle = rgba(col, 0.55 * fib);
+          ctx.lineWidth = lw;
+          ctx.stroke();
+          ctx.beginPath();
+          for (let i = 0; i < dots.length; i += 2) {
+            ctx.moveTo(dots[i] + dotR, dots[i + 1]);
+            ctx.arc(dots[i], dots[i + 1], dotR, 0, Math.PI * 2);
           }
+          ctx.fillStyle = rgba(col, 0.9 * fib);
+          ctx.fill();
         }
         // free monomers joining the stack
+        ctx.beginPath();
+        const mr = R0 * 0.008;
         for (let k = 0; k < 40; k++) {
           const a = rand(k + 500) * Math.PI * 2 + t * 0.1;
           const rr = R0 * Math.sqrt(rand(k + 600));
-          dot(x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr, R0 * 0.008, GFP, 0.6 * fib);
+          const x = x0 + Math.cos(a) * rr;
+          const y = y0 + Math.sin(a) * rr;
+          if (!inside(x, y)) continue;
+          ctx.moveTo(x + mr, y);
+          ctx.arc(x, y, mr, 0, Math.PI * 2);
         }
-        ctx.restore();
+        ctx.fillStyle = rgba(GFP, 0.6 * fib);
+        ctx.fill();
         ctx.strokeStyle = rgba(DAPI, 0.6 * fib);
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -359,11 +393,6 @@ export function ZoomJourney() {
       }
 
       ctx.globalCompositeOperation = "source-over";
-      // vignette like an eyepiece
-      if (vignette) {
-        ctx.fillStyle = vignette;
-        ctx.fillRect(0, 0, w, h);
-      }
 
       const mag = Math.round(4 * z);
       if (magRef.current) magRef.current.textContent = `×${mag.toLocaleString("en")}`;
@@ -389,16 +418,20 @@ export function ZoomJourney() {
       const t0 = performance.now();
       draw(now);
       const cost = performance.now() - t0;
-      // Adaptive quality: if frames run long, render fewer pixels (the glow hides it).
-      if ((cost > 12 || (gap > 24 && gap < 200)) && dprIndex < dprSteps.length - 1) {
-        if (++slow > 20) {
+      // Adaptive quality: the canvas is fill-rate bound on integrated GPUs, so when frames
+      // arrive late while scrolling, render fewer pixels (the soft glow hides it). Step back
+      // up only after a long run of on-time frames, so it never oscillates.
+      const late = cost > 12 || (gap > 22 && gap < 200);
+      if (late) {
+        fast = 0;
+        if (dprIndex < dprSteps.length - 1 && ++slow > 12) {
           slow = 0;
           dpr = dprSteps[++dprIndex];
           resize();
         }
-      } else {
+      } else if (gap > 0) {
         slow = Math.max(0, slow - 1);
-        if (cost < 4 && dprIndex > 0 && ++fast > 240) {
+        if (gap < 18 && dprIndex > 0 && ++fast > 900) {
           fast = 0;
           dpr = dprSteps[--dprIndex];
           resize();
@@ -432,6 +465,12 @@ export function ZoomJourney() {
     <section ref={sectionRef} className="relative h-[560vh] bg-void" aria-label="Zoom from tissue to molecules">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+        {/* eyepiece vignette: a static CSS layer instead of a full-screen canvas fill every frame */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(ellipse 75% 75% at 50% 50%, rgba(5,6,7,0) 45%, rgba(5,6,7,0.85) 100%)" }}
+        />
 
         {/* eyepiece reticle */}
         <svg aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[86vmin] w-[86vmin] -translate-x-1/2 -translate-y-1/2 text-white/15" viewBox="0 0 200 200">

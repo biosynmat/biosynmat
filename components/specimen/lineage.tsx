@@ -58,8 +58,8 @@ export function Lineage({ steps }: { steps: Step[] }) {
             {/* text */}
             <motion.div
               className={cn("md:row-start-1", left ? "md:col-start-1 md:pr-12 md:text-right" : "md:col-start-3 md:pl-12")}
-              initial={reduce ? false : { opacity: 0, filter: "blur(12px)" }}
-              whileInView={{ opacity: 1, filter: "blur(0px)" }}
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-20% 0px" }}
               transition={{ duration: 1 }}
             >
