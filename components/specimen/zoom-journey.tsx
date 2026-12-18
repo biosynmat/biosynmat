@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useScroll } from "motion/react";
 import { useEffect, useRef } from "react";
 import { drawGlow } from "@/components/specimen/glow";
+import { isLiteDevice } from "@/lib/device";
 
 const RC = 40; // protocell radius, world units (µm-ish)
 const BEADS = 110;
@@ -55,11 +56,20 @@ const stages = [
   { from: 0.76, to: 0.97, mag: "×40,000", title: "Molecules", body: "Self-assembly writes the rules. Get them right and matter starts to behave like life." },
 ];
 
-function Stage({ progress, stage, index }: { progress: MotionValue<number>; stage: (typeof stages)[number]; index: number }) {
-  const opacity = useTransform(progress, [stage.from, stage.from + 0.04, stage.to - 0.04, stage.to], [0, 1, 1, 0]);
-  const y = useTransform(progress, [stage.from, stage.from + 0.05, stage.to], [40, 0, -30]);
+/*
+ * The intro title and the stage captions are faded by the same rAF loop that draws the canvas,
+ * from the same smoothed progress. (Scroll-linked CSS via motion values can be offloaded to
+ * the browser's own scroll timeline, which iOS Safari evaluated differently and left captions
+ * stacked on top of the intro.)
+ */
+const ramp = (a: number, b: number, x: number) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+function stageOpacity(stage: (typeof stages)[number], p: number) {
+  return Math.min(ramp(stage.from, stage.from + 0.04, p), 1 - ramp(stage.to - 0.04, stage.to, p));
+}
+
+function Stage({ stage, index, refCb }: { stage: (typeof stages)[number]; index: number; refCb: (el: HTMLDivElement | null) => void }) {
   return (
-    <motion.div style={{ opacity, y }} className="absolute inset-x-0 bottom-0">
+    <div ref={refCb} style={{ opacity: 0, visibility: "hidden" }} className="absolute inset-x-0 bottom-0 will-change-[opacity,transform]">
       <p className="hud text-white/60">
         Stage 0{index + 1} / 04 · Objective {stage.mag}
       </p>
@@ -67,7 +77,7 @@ function Stage({ progress, stage, index }: { progress: MotionValue<number>; stag
         <em>{stage.title}</em>
       </h2>
       <p className="mt-5 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">{stage.body}</p>
-    </motion.div>
+    </div>
   );
 }
 
@@ -77,10 +87,9 @@ export function ZoomJourney() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const magRef = useRef<HTMLSpanElement | null>(null);
   const barRef = useRef<HTMLSpanElement | null>(null);
-  const reduce = useReducedMotion();
+  const introRef = useRef<HTMLDivElement | null>(null);
+  const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const introOpacity = useTransform(scrollYProgress, [0, 0.07], [1, 0]);
-  const introScale = useTransform(scrollYProgress, [0, 0.07], [1, 1.08]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -89,7 +98,8 @@ export function ZoomJourney() {
     if (!ctx) return;
     const cells = buildTissue();
     // Quality steps down automatically on slower machines (see the loop below).
-    const dprSteps = [Math.min(window.devicePixelRatio || 1, 1) * 0.9, 0.75, 0.62].filter((v, i, a) => a.indexOf(v) === i && v <= a[0]);
+    const lite = isLiteDevice();
+    const dprSteps = (lite ? [0.75, 0.6, 0.5] : [Math.min(window.devicePixelRatio || 1, 1) * 0.9, 0.75, 0.62]).filter((v, i, a) => a.indexOf(v) === i && v <= a[0]);
     let dprIndex = 0;
     let dpr = dprSteps[0];
     // Pre-rendered sprites: one bitmap per protocell and one per cargo droplet, so the
@@ -394,6 +404,26 @@ export function ZoomJourney() {
 
       ctx.globalCompositeOperation = "source-over";
 
+      // overlays, driven from the same progress as the picture
+      const intro = introRef.current;
+      if (intro) {
+        const o = 1 - ramp(0, 0.07, p);
+        intro.style.opacity = String(o);
+        intro.style.visibility = o < 0.01 ? "hidden" : "visible";
+        intro.style.transform = reduceMotion || lite ? "" : `scale(${1 + 0.08 * ramp(0, 0.07, p)})`;
+      }
+      stages.forEach((stage, i) => {
+        const el = stageRefs.current[i];
+        if (!el) return;
+        const o = stageOpacity(stage, p);
+        el.style.opacity = String(o);
+        el.style.visibility = o < 0.01 ? "hidden" : "visible";
+        if (!reduceMotion && !lite) {
+          const y = p < stage.from + 0.05 ? 40 * (1 - ramp(stage.from, stage.from + 0.05, p)) : -30 * ramp(stage.from + 0.05, stage.to, p);
+          el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+        }
+      });
+
       const mag = Math.round(4 * z);
       if (magRef.current) magRef.current.textContent = `×${mag.toLocaleString("en")}`;
       if (barRef.current) {
@@ -411,7 +441,8 @@ export function ZoomJourney() {
       if (!inView || document.hidden) return;
       // While the page is still, the tissue only drifts slowly: 30 fps is plenty.
       const settling = Math.abs(scrollYProgress.get() - p) > 0.0004;
-      if (!settling && now - lastDraw < 31) return;
+      // phones: 30 fps throughout; desktop: full rate while the zoom moves, 30 fps at rest
+      if ((lite || !settling) && now - lastDraw < 31) return;
       const gap = wasSettling && settling ? now - lastDraw : 0;
       wasSettling = settling;
       lastDraw = now;
@@ -484,9 +515,9 @@ export function ZoomJourney() {
         </svg>
 
         {/* opening title */}
-        <motion.div
-          style={reduce ? undefined : { opacity: introOpacity, scale: introScale }}
-          className="pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-28 sm:px-8 lg:px-12 lg:pb-24"
+        <div
+          ref={introRef}
+          className="pointer-events-none absolute inset-0 origin-center will-change-[opacity,transform] flex flex-col justify-end px-5 pb-28 sm:px-8 lg:px-12 lg:pb-24"
         >
           <p className="hud text-gfp">BioSynMat Lab · Department of Chemistry · SRMIST, Chennai</p>
           <h1 className="display mt-5 text-[19vw] text-bone sm:text-[13vw] lg:text-[10.5vw]">
@@ -508,12 +539,19 @@ export function ZoomJourney() {
               magnification up
             </p>
           </div>
-        </motion.div>
+        </div>
 
         {/* stage captions */}
         <div className="pointer-events-none absolute inset-x-5 bottom-28 top-0 sm:inset-x-8 lg:inset-x-12 lg:bottom-24">
           {stages.map((stage, index) => (
-            <Stage key={stage.title} stage={stage} index={index} progress={scrollYProgress} />
+            <Stage
+              key={stage.title}
+              stage={stage}
+              index={index}
+              refCb={(el) => {
+                stageRefs.current[index] = el;
+              }}
+            />
           ))}
         </div>
 
